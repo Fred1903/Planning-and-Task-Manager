@@ -39,6 +39,8 @@ export {
   CATEGORY_NAME_MAX_LENGTH,
   DAYS_PER_WEEK,
   DEFAULT_SLOT_MINUTES,
+  GOAL_MAX_SESSIONS,
+  GOAL_MAX_TIME_MINUTES,
   RECURRENCE_MAX_INTERVAL,
   DUE_BUCKETS,
   HEX_COLOR_PATTERN,
@@ -59,6 +61,30 @@ export {
   type DayProgress,
   type PriorityGroup,
 } from './day/day-plan';
+export type {
+  Goal,
+  GoalError,
+  GoalInput,
+  GoalPeriod,
+  GoalProgress,
+  GoalResult,
+  GoalUnit,
+  GoalValidationError,
+} from './types/goal';
+export type {
+  ReviewCategoryLabel,
+  ReviewGoal,
+  ReviewInsight,
+  ReviewRow,
+  ReviewTotals,
+  WeeklyReview,
+  WeekReviewData,
+} from './types/review';
+export { computeGoalProgress, toPercent } from './goals/goal-progress';
+export { validateGoalInput } from './goals/goal-validation';
+export { belongsToCategory, dayOf, plannedMinutesOf, realizedMinutesOf } from './goals/time-accounting';
+export { buildWeekReview } from './review/week-review';
+export { buildReviewInsights } from './review/review-insights';
 export { snapDropStart, type DropTimeInput } from './day/drop-time';
 export {
   getTimelineRange,

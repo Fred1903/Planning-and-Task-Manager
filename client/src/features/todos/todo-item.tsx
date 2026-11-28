@@ -5,6 +5,7 @@ import { Confirmation } from '../../components/confirmation';
 import { ScopeChoice } from '../../components/scope-choice';
 import { useTodoActions } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
+import { ActualTime } from './actual-time';
 import { TodoEditor } from './todo-editor';
 import { TodoMeta } from './todo-meta';
 import styles from './todo-item.module.css';
@@ -57,6 +58,7 @@ export function TodoItem({ instance, categories, today, extraAction, inDayView =
         <div className={styles.content}>
           <span className={styles.title}>{instance.title}</span>
           <TodoMeta todo={instance} categories={categories} today={today} timeOnly={inDayView} />
+          {isDone && <ActualTime instance={instance} />}
         </div>
       </div>
       {mode.kind === 'chooseEditScope' && (

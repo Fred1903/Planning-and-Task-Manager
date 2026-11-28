@@ -19,6 +19,7 @@ function occurrence(date: string, overrides: Partial<TodoOccurrence>): TodoOccur
     todoId: 'daily',
     occurrenceDate: date,
     completedAt: null,
+    actualMinutes: null,
     cancelled: false,
     changes: {},
     createdAt: DATE,

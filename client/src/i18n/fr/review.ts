@@ -1,0 +1,48 @@
+const plural = (count: number, singular: string, pluralForm = `${singular}s`) =>
+  `${count} ${count > 1 ? pluralForm : singular}`;
+
+export const review = {
+  open: 'Bilan de la semaine',
+  backToWeek: '← Retour à la semaine',
+  title: 'Bilan de la semaine',
+  liveStatus: 'Bilan en cours : il sera enregistré automatiquement à la fin de la semaine.',
+  savedStatus: 'Bilan enregistré à la fin de la semaine : il ne change plus tout seul.',
+  notSavedStatus: 'Enregistrement du bilan…',
+  refresh: 'Recalculer le bilan',
+  refreshHint: 'À utiliser si tu as coché des tâches de cette semaine après sa fin.',
+  insightsTitle: 'En bref',
+  summaryTitle: 'Résumé',
+  plannedTime: 'Temps prévu',
+  realizedTime: 'Temps réalisé',
+  timeRate: 'Taux de réalisation',
+  done: 'Terminées',
+  notDone: 'Non terminées',
+  postponed: 'Reportées',
+  categoriesTitle: 'Par catégorie',
+  columns: {
+    category: 'Catégorie',
+    planned: 'Prévu',
+    realized: 'Réalisé',
+    goal: 'Objectif',
+    progress: 'Progression',
+    missed: 'Non faites',
+  },
+  nothingThisWeek: 'Aucune tâche cette semaine : rien à analyser.',
+  carryOverTitle: 'Tâches non réalisées',
+  carryOverHint: 'Décide pour chacune : rien n’est reporté sans ton accord.',
+  carryOverEmpty: 'Tout est fait ou déjà traité 🎉',
+  nextWeek: 'Semaine prochaine',
+  postponeTo: 'Reporter au',
+  postpone: 'Reporter',
+  backToUnplanned: 'En vrac',
+  historyTitle: 'Bilans précédents',
+  historyEmpty: 'Aucun bilan enregistré pour l’instant.',
+  insight: {
+    goalReached: (label: string) => `Tu as atteint 100 % de ton objectif en ${label}.`,
+    goalProgress: (label: string, percent: number) => `Tu as réalisé ${percent} % de ton objectif en ${label}.`,
+    allDone: (label: string, count: number) =>
+      `Tu as terminé ${count > 1 ? `tous tes to-dos (${count})` : 'ton to-do'} en ${label}.`,
+    tasksDone: (done: number, total: number) => `Tu as validé ${done} tâche${done > 1 ? 's' : ''} sur ${total} cette semaine.`,
+  },
+  missedCount: (count: number) => plural(count, 'séance non faite', 'séances non faites'),
+} as const;

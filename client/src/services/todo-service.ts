@@ -1,5 +1,6 @@
 import {
   addDaysToLocalDate,
+  TODO_ESTIMATE_MAX_MINUTES,
   toTodoInput,
   validateTodoInput,
   type Todo,
@@ -10,6 +11,10 @@ import { categoryRepository } from '../db/category-repository';
 import { inDataTransaction } from '../db/database';
 import { todoRepository } from '../db/todo-repository';
 import { newSyncFields, nowIso } from './record-factory';
+
+export function isValidActualMinutes(minutes: number | null): boolean {
+  return minutes === null || (Number.isInteger(minutes) && minutes > 0 && minutes <= TODO_ESTIMATE_MAX_MINUTES);
+}
 
 function normalize(input: TodoInput): TodoInput {
   return { ...input, title: input.title.trim() };
@@ -41,7 +46,7 @@ export const todoService = {
       if (errors.length > 0) {
         return { ok: false, errors };
       }
-      await todoRepository.save({ ...newSyncFields(), ...normalized, completedAt: null });
+      await todoRepository.save({ ...newSyncFields(), ...normalized, completedAt: null, actualMinutes: null });
       return { ok: true };
     });
   },
@@ -57,8 +62,21 @@ export const todoService = {
     });
   },
 
+  /** Unchecking also clears the corrected time: an undone to-do has no time spent. */
   setCompleted(id: string, completed: boolean): Promise<TodoResult> {
-    return updateExisting(id, (todo) => ({ ...todo, completedAt: completed ? nowIso() : null }));
+    return updateExisting(id, (todo) => ({
+      ...todo,
+      completedAt: completed ? nowIso() : null,
+      actualMinutes: completed ? todo.actualMinutes : null,
+    }));
+  },
+
+  /** Time actually spent, null = as planned. */
+  setActualMinutes(id: string, actualMinutes: number | null): Promise<TodoResult> {
+    if (!isValidActualMinutes(actualMinutes)) {
+      return Promise.resolve({ ok: false, errors: ['invalidEstimate'] });
+    }
+    return updateExisting(id, (todo) => ({ ...todo, actualMinutes }));
   },
 
   /** Puts the to-do back in the unplanned list. */

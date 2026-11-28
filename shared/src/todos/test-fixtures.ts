@@ -12,6 +12,7 @@ export function makeTodo(overrides: Partial<Todo> & Pick<Todo, 'id'>): Todo {
     scheduledStart: null,
     estimatedMinutes: null,
     recurrence: null,
+    actualMinutes: null,
     completedAt: null,
     createdAt: FIXTURE_DATE,
     updatedAt: FIXTURE_DATE,

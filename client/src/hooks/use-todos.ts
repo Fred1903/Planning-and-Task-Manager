@@ -28,6 +28,7 @@ export function useTodoActions() {
     unscheduleTodo: todoService.unschedule,
     scheduleTodo: todoService.schedule,
     setInstanceCompleted: instanceService.setCompleted,
+    setInstanceActualMinutes: instanceService.setActualMinutes,
     updateInstance: instanceService.update,
     removeInstance: instanceService.remove,
     moveInstance: instanceService.move,

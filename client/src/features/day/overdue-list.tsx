@@ -1,5 +1,5 @@
 import { toSeriesInstance, type Category, type Todo } from '@todoapp/shared';
-import { useTodoActions } from '../../hooks/use-todos';
+import { useReviewActions } from '../../hooks/use-reviews';
 import { fr } from '../../i18n/fr';
 import { TodoItem } from '../todos/todo-item';
 import styles from './overdue-list.module.css';
@@ -12,7 +12,7 @@ interface OverdueListProps {
 
 /** Unfinished one-off to-dos from previous days. Never moved automatically: the user decides. */
 export function OverdueList({ todos, categories, today }: OverdueListProps) {
-  const { scheduleTodo } = useTodoActions();
+  const { postponeTo } = useReviewActions();
 
   return (
     <section className={styles.section}>
@@ -28,7 +28,7 @@ export function OverdueList({ todos, categories, today }: OverdueListProps) {
               instance={toSeriesInstance(todo)}
               categories={categories}
               today={today}
-              extraAction={{ label: fr.day.moveToToday, onClick: () => void scheduleTodo(todo.id, today) }}
+              extraAction={{ label: fr.day.moveToToday, onClick: () => void postponeTo(toSeriesInstance(todo), today) }}
             />
           </li>
         ))}

@@ -38,6 +38,8 @@ export interface TodoOccurrence extends SyncRecord {
   /** Original date of the occurrence in the series, even if it was moved. */
   occurrenceDate: string;
   completedAt: string | null;
+  /** Time actually spent on this occurrence when it differs from the planned duration. */
+  actualMinutes: number | null;
   cancelled: boolean;
   changes: OccurrenceChanges;
 }

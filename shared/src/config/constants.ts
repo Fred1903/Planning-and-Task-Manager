@@ -28,3 +28,7 @@ export const DEFAULT_SLOT_MINUTES = 30;
 export const RECURRENCE_MAX_INTERVAL = 99;
 
 export const DAYS_PER_WEEK = 7;
+
+/** Upper bounds of goal targets: every minute of the longest month, or 100 sessions. */
+export const GOAL_MAX_TIME_MINUTES = 31 * MINUTES_PER_DAY;
+export const GOAL_MAX_SESSIONS = 100;

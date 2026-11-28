@@ -1,4 +1,5 @@
 import { CategoryManager } from '../categories/category-manager';
+import { GoalManager } from '../goals/goal-manager';
 import { fr } from '../../i18n/fr';
 import { ThemePicker } from './theme-picker';
 import styles from './settings-page.module.css';
@@ -9,6 +10,7 @@ export function SettingsPage() {
       <h1 className={styles.title}>{fr.settings.title}</h1>
       <ThemePicker />
       <CategoryManager />
+      <GoalManager />
     </div>
   );
 }

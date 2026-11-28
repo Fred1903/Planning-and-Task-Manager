@@ -13,7 +13,7 @@ import { categoryRepository } from '../db/category-repository';
 import { inDataTransaction } from '../db/database';
 import { occurrenceRepository } from '../db/occurrence-repository';
 import { newSyncFields, nowIso } from './record-factory';
-import { todoService } from './todo-service';
+import { isValidActualMinutes, todoService } from './todo-service';
 
 async function upsertOccurrence(
   todoId: string,
@@ -26,6 +26,7 @@ async function upsertOccurrence(
     todoId,
     occurrenceDate,
     completedAt: null,
+    actualMinutes: null,
     cancelled: false,
     changes: {},
   };
@@ -61,8 +62,22 @@ export const instanceService = {
     if (instance.occurrenceDate === null) {
       return todoService.setCompleted(instance.id, completed);
     }
-    const completedAt = completed ? nowIso() : null;
-    return upsertOccurrence(instance.id, instance.occurrenceDate, (occurrence) => ({ ...occurrence, completedAt }));
+    return upsertOccurrence(instance.id, instance.occurrenceDate, (occurrence) => ({
+      ...occurrence,
+      completedAt: completed ? nowIso() : null,
+      actualMinutes: completed ? occurrence.actualMinutes : null,
+    }));
+  },
+
+  /** Time actually spent on a done to-do or occurrence. null = as planned. */
+  setActualMinutes(instance: TodoInstance, actualMinutes: number | null): Promise<TodoResult> {
+    if (instance.occurrenceDate === null) {
+      return todoService.setActualMinutes(instance.id, actualMinutes);
+    }
+    if (!isValidActualMinutes(actualMinutes)) {
+      return Promise.resolve({ ok: false, errors: ['invalidEstimate'] });
+    }
+    return upsertOccurrence(instance.id, instance.occurrenceDate, (occurrence) => ({ ...occurrence, actualMinutes }));
   },
 
   update(instance: TodoInstance, input: TodoInput, scope: EditScope): Promise<TodoResult> {

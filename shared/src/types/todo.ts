@@ -24,6 +24,8 @@ export interface Todo extends SyncRecord {
   recurrence: RecurrenceRule | null;
   /** Completion of a one-off to-do. Occurrences of recurring ones are tracked in TodoOccurrence. */
   completedAt: string | null;
+  /** Time actually spent, when it differs from the planned duration. null = as planned. */
+  actualMinutes: number | null;
 }
 
 export type TodoInput = Pick<

@@ -16,6 +16,7 @@ import { formatMonthTitle } from '../../i18n/format';
 import { useNavigation } from '../../navigation/navigation';
 import { PeriodProgress } from '../calendar/period-progress';
 import { TodoDialog } from '../calendar/todo-dialog';
+import { GoalProgressList } from '../goals/goal-progress-list';
 import { MonthGrid } from './month-grid';
 import styles from './month-page.module.css';
 
@@ -61,6 +62,7 @@ export function MonthPage() {
         emptyText={fr.calendar.month.nothingPlanned}
         label={fr.calendar.month.progressLabel}
       />
+      <GoalProgressList period="month" range={month} instances={monthTodos} categories={categories} />
       <MonthGrid
         cells={cells}
         categories={categories}

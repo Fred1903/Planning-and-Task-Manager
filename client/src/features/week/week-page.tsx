@@ -9,6 +9,7 @@ import {
   toLocalDate,
   weekRange,
 } from '@todoapp/shared';
+import { Button } from '../../components/button';
 import { PeriodNavigator } from '../../components/period-navigator';
 import { DESKTOP_MEDIA_QUERY } from '../../config/constants';
 import { useCategories } from '../../hooks/use-categories';
@@ -21,6 +22,8 @@ import { useNavigation } from '../../navigation/navigation';
 import { PeriodProgress } from '../calendar/period-progress';
 import { TodoDialog } from '../calendar/todo-dialog';
 import { UnplannedPanel } from '../calendar/unplanned-panel';
+import { GoalProgressList } from '../goals/goal-progress-list';
+import { WeekReview } from '../review/week-review';
 import { WeekAgenda } from './week-agenda';
 import { WeekGrid } from './week-grid';
 import styles from './week-page.module.css';
@@ -35,6 +38,7 @@ export function WeekPage() {
   const categories = useCategories();
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [showReview, setShowReview] = useState(false);
 
   if (instances === undefined || categories === undefined) {
     return null;
@@ -57,13 +61,30 @@ export function WeekPage() {
         onNext={() => navigation.setDate(addDaysToLocalDate(anchor, DAYS_PER_WEEK))}
         current={isCurrentWeek ? undefined : { label: fr.calendar.week.current, onClick: () => navigation.setDate(null) }}
       />
-      <PeriodProgress
-        todos={weekTodos}
-        describe={fr.calendar.week.progress}
-        emptyText={fr.calendar.week.nothingPlanned}
-        label={fr.calendar.week.progressLabel}
-      />
-      {isDesktop ? (
+      {showReview ? (
+        <WeekReview
+          week={range}
+          today={today}
+          onClose={() => setShowReview(false)}
+          onOpenWeek={(weekStart) => navigation.setDate(weekStart)}
+        />
+      ) : (
+        <>
+          <div className={styles.summary}>
+            <PeriodProgress
+              todos={weekTodos}
+              describe={fr.calendar.week.progress}
+              emptyText={fr.calendar.week.nothingPlanned}
+              label={fr.calendar.week.progressLabel}
+            />
+            <Button variant="primary" onClick={() => setShowReview(true)}>
+              {fr.review.open}
+            </Button>
+          </div>
+          <GoalProgressList period="week" range={range} instances={weekTodos} categories={categories} />
+        </>
+      )}
+      {showReview ? null : isDesktop ? (
         <div className={styles.desktop}>
           <WeekGrid {...calendarProps} nowMinutes={minutesSinceMidnight(now)} />
           <UnplannedPanel categories={categories} />

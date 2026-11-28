@@ -1,5 +1,5 @@
 import { getCategoryPath } from '../categories/category-path';
-import { getSlotMinutes } from '../day/day-plan';
+import { plannedMinutesOf } from '../goals/time-accounting';
 import type { Category } from '../types/category';
 import type { Todo } from '../types/todo';
 
@@ -16,7 +16,7 @@ export function plannedMinutesByRootCategory(
 ): CategoryMinutes[] {
   const totals = new Map<string | null, number>();
   for (const instance of instances) {
-    const minutes = instance.scheduledStart !== null ? getSlotMinutes(instance) : (instance.estimatedMinutes ?? 0);
+    const minutes = plannedMinutesOf(instance);
     if (minutes === 0) continue;
     const rootId = getCategoryPath(instance.categoryId, categories)?.root.id ?? null;
     totals.set(rootId, (totals.get(rootId) ?? 0) + minutes);

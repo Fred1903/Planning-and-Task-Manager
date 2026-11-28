@@ -8,6 +8,7 @@ import {
 } from '@todoapp/shared';
 import { categoryRepository } from '../db/category-repository';
 import { inDataTransaction } from '../db/database';
+import { goalRepository } from '../db/goal-repository';
 import { todoRepository } from '../db/todo-repository';
 import { newSyncFields, nowIso } from './record-factory';
 
@@ -62,7 +63,10 @@ export const categoryService = {
     return (await todoRepository.getActiveByCategoryIds(ids)).length;
   },
 
-  /** Soft-deletes the category, its sub-categories, and detaches or deletes their to-dos. */
+  /**
+   * Soft-deletes the category, its sub-categories and their goals,
+   * and detaches or deletes their to-dos.
+   */
   remove(id: string, todoAction: AttachedTodoAction): Promise<void> {
     return inDataTransaction(async () => {
       const all = await categoryRepository.getAll();
@@ -82,6 +86,8 @@ export const categoryService = {
             : { ...todo, categoryId: null, updatedAt: now },
         ),
       );
+      const goals = (await goalRepository.getAll()).filter((goal) => goal.deletedAt === null && idSet.has(goal.categoryId));
+      await goalRepository.saveMany(goals.map((goal) => ({ ...goal, deletedAt: now, updatedAt: now })));
     });
   },
 };

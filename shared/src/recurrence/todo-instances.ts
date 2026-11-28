@@ -12,6 +12,7 @@ function applyOccurrence(todo: Todo, occurrenceDate: string, occurrence: TodoOcc
     ...occurrence?.changes,
     scheduledDate: occurrence?.changes.scheduledDate ?? occurrenceDate,
     completedAt: occurrence?.completedAt ?? null,
+    actualMinutes: occurrence?.actualMinutes ?? null,
     key: occurrenceId(todo.id, occurrenceDate),
     occurrenceDate,
   };
