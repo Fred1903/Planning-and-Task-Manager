@@ -8,10 +8,12 @@ interface TodoMetaProps {
   todo: Todo;
   categories: readonly Category[];
   today: string;
+  /** In a single-day view the planned day is implied: only the start time is shown. */
+  timeOnly: boolean;
 }
 
 /** Category, priority, due date, planned day and estimate of a to-do, as small chips. */
-export function TodoMeta({ todo, categories, today }: TodoMetaProps) {
+export function TodoMeta({ todo, categories, today, timeOnly }: TodoMetaProps) {
   const overdue = isTodoOverdue(todo, today);
 
   return (
@@ -27,9 +29,13 @@ export function TodoMeta({ todo, categories, today }: TodoMetaProps) {
             : fr.todos.due(formatShortDate(todo.dueDate))}
         </span>
       )}
-      {todo.scheduledDate !== null && (
-        <span className={styles.chip}>{fr.todos.scheduled(formatShortDate(todo.scheduledDate))}</span>
-      )}
+      {timeOnly
+        ? todo.scheduledStart !== null && <span className={styles.chip}>{todo.scheduledStart}</span>
+        : todo.scheduledDate !== null && (
+            <span className={styles.chip}>
+              {fr.todos.scheduled(formatShortDate(todo.scheduledDate), todo.scheduledStart)}
+            </span>
+          )}
       {todo.estimatedMinutes !== null && (
         <span className={styles.chip}>{formatDuration(todo.estimatedMinutes)}</span>
       )}

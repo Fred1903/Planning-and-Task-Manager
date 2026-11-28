@@ -9,9 +9,21 @@ const shortDateFormat = new Intl.DateTimeFormat(DATE_LOCALE, {
   month: 'short',
 });
 
+const longDateFormat = new Intl.DateTimeFormat(DATE_LOCALE, {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
 /** "lun. 10 mars" */
 export function formatShortDate(localDate: string): string {
   return shortDateFormat.format(parseLocalDate(localDate));
+}
+
+/** "Lundi 10 mars" */
+export function formatLongDate(localDate: string): string {
+  const text = longDateFormat.format(parseLocalDate(localDate));
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** 45 → "45 min", 90 → "1 h 30", 120 → "2 h" */

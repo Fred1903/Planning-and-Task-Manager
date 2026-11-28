@@ -24,6 +24,16 @@ class AppDatabase extends Dexie {
     this.version(2).stores({
       todos: 'id, categoryId, scheduledDate, dueDate, updatedAt',
     });
+    this.version(3)
+      .stores({})
+      .upgrade((transaction) =>
+        transaction
+          .table<Todo>('todos')
+          .toCollection()
+          .modify((todo) => {
+            todo.scheduledStart ??= null;
+          }),
+      );
   }
 }
 

@@ -1,0 +1,40 @@
+.navigator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navigator > button:not(.today) {
+  flex: none;
+  font-size: var(--font-size-xl);
+  line-height: 1;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.today {
+  flex-basis: 100%;
+}
+
+@media (min-width: 640px) {
+  .title {
+    flex: none;
+    font-size: var(--font-size-xl);
+    text-align: left;
+  }
+
+  .today {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+}

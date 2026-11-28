@@ -51,7 +51,12 @@ export const todoService = {
 
   /** Puts the to-do back in the unplanned list. */
   unschedule(id: string): Promise<TodoResult> {
-    return updateExisting(id, (todo) => ({ ...todo, scheduledDate: null }));
+    return updateExisting(id, (todo) => ({ ...todo, scheduledDate: null, scheduledStart: null }));
+  },
+
+  /** Moves the to-do to another day, keeping its time slot. */
+  reschedule(id: string, day: string): Promise<TodoResult> {
+    return updateExisting(id, (todo) => ({ ...todo, scheduledDate: day }));
   },
 
   remove(id: string): Promise<TodoResult> {

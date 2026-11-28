@@ -25,7 +25,11 @@
 
   --touch-target: 44px;
   --content-max-width: 44rem;
+  --content-max-width-wide: 72rem;
   --color-dot-size: 0.875rem;
+
+  --timeline-hour-height: 3.5rem;
+  --timeline-label-width: 3.5rem;
 
   --transition-fast: 150ms ease;
 }

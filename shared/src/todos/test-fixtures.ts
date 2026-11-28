@@ -9,6 +9,7 @@ export function makeTodo(overrides: Partial<Todo> & Pick<Todo, 'id'>): Todo {
     priority: 'important',
     dueDate: null,
     scheduledDate: null,
+    scheduledStart: null,
     estimatedMinutes: null,
     completedAt: null,
     createdAt: FIXTURE_DATE,

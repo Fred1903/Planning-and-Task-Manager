@@ -6,10 +6,12 @@ import styles from './app-shell.module.css';
 interface AppShellProps {
   activeTab: TabId;
   onTabChange: (tab: TabId) => void;
+  /** Wider content area, for pages with several columns on desktop. */
+  wide: boolean;
   children: ReactNode;
 }
 
-export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
+export function AppShell({ activeTab, onTabChange, wide, children }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -28,7 +30,9 @@ export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
           ))}
         </nav>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main} data-wide={wide}>
+        {children}
+      </main>
     </div>
   );
 }

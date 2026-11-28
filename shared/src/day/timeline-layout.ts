@@ -1,0 +1,69 @@
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR } from '../config/constants';
+import { timeToMinutes } from '../dates/time-of-day';
+import type { Todo } from '../types/todo';
+import { getSlotMinutes } from './day-plan';
+
+export interface TimelineBlock {
+  todo: Todo;
+  startMinutes: number;
+  endMinutes: number;
+  /** Column of the block among overlapping blocks (0-based). */
+  lane: number;
+  /** Number of columns in the block's overlap cluster. */
+  laneCount: number;
+}
+
+export interface TimelineRange {
+  startHour: number;
+  endHour: number;
+}
+
+/**
+ * Places timed to-dos on the timeline. Overlapping blocks share the width side by side:
+ * each cluster of transitively overlapping blocks gets as many lanes as it needs.
+ */
+export function layoutTimeline(dayTodos: readonly Todo[]): TimelineBlock[] {
+  const blocks = dayTodos
+    .flatMap((todo) => {
+      if (todo.scheduledStart === null) return [];
+      const startMinutes = timeToMinutes(todo.scheduledStart);
+      const endMinutes = Math.min(startMinutes + getSlotMinutes(todo), MINUTES_PER_DAY);
+      return [{ todo, startMinutes, endMinutes, lane: 0, laneCount: 1 }];
+    })
+    .sort((a, b) => a.startMinutes - b.startMinutes || b.endMinutes - a.endMinutes);
+
+  let cluster: TimelineBlock[] = [];
+  let laneEnds: number[] = [];
+  let clusterEnd = -1;
+
+  const closeCluster = () => {
+    for (const block of cluster) block.laneCount = laneEnds.length;
+    cluster = [];
+    laneEnds = [];
+  };
+
+  for (const block of blocks) {
+    if (block.startMinutes >= clusterEnd) closeCluster();
+    const freeLane = laneEnds.findIndex((end) => end <= block.startMinutes);
+    block.lane = freeLane === -1 ? laneEnds.length : freeLane;
+    laneEnds[block.lane] = block.endMinutes;
+    cluster.push(block);
+    clusterEnd = Math.max(clusterEnd, block.endMinutes);
+  }
+  closeCluster();
+
+  return blocks;
+}
+
+/** The default visible range, widened to whole hours so every block fits. */
+export function getTimelineRange(
+  blocks: readonly TimelineBlock[],
+  defaultRange: TimelineRange,
+): TimelineRange {
+  const starts = blocks.map((block) => Math.floor(block.startMinutes / MINUTES_PER_HOUR));
+  const ends = blocks.map((block) => Math.ceil(block.endMinutes / MINUTES_PER_HOUR));
+  return {
+    startHour: Math.min(defaultRange.startHour, ...starts),
+    endHour: Math.max(defaultRange.endHour, ...ends),
+  };
+}

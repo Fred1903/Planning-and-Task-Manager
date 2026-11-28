@@ -18,3 +18,9 @@ export const DUE_BUCKETS: readonly DueBucket[] = ['overdue', 'today', 'soon', 'l
 
 export const CATEGORY_FILTER_ALL = 'all';
 export const CATEGORY_FILTER_NONE = 'none';
+
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+
+/** Length of a timed to-do's slot when it has no estimated duration. */
+export const DEFAULT_SLOT_MINUTES = 30;

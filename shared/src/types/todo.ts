@@ -2,7 +2,11 @@ import type { SyncRecord } from './sync-record';
 
 export type TodoPriority = 'mandatory' | 'important' | 'optional';
 
-/** Dates are local calendar days formatted as YYYY-MM-DD. */
+/**
+ * Anything to do: an unplanned to-do ("en vrac"), a to-do planned on a day,
+ * or a timed activity (class, session, appointment) when it also has a start time.
+ * Dates are local calendar days (YYYY-MM-DD), times are local "HH:mm".
+ */
 export interface Todo extends SyncRecord {
   title: string;
   /** A top-level category or a sub-category id. */
@@ -11,13 +15,22 @@ export interface Todo extends SyncRecord {
   dueDate: string | null;
   /** Day the to-do is planned for. null = unplanned ("en vrac"). */
   scheduledDate: string | null;
+  /** Start time on the planned day. null = planned on the day without a time slot. */
+  scheduledStart: string | null;
+  /** Estimated duration, also the length of the time slot. */
   estimatedMinutes: number | null;
   completedAt: string | null;
 }
 
 export type TodoInput = Pick<
   Todo,
-  'title' | 'categoryId' | 'priority' | 'dueDate' | 'scheduledDate' | 'estimatedMinutes'
+  | 'title'
+  | 'categoryId'
+  | 'priority'
+  | 'dueDate'
+  | 'scheduledDate'
+  | 'scheduledStart'
+  | 'estimatedMinutes'
 >;
 
 export type TodoValidationError =
@@ -25,6 +38,9 @@ export type TodoValidationError =
   | 'titleTooLong'
   | 'invalidDueDate'
   | 'invalidScheduledDate'
+  | 'invalidStartTime'
+  | 'startTimeWithoutDate'
+  | 'endsAfterMidnight'
   | 'invalidEstimate'
   | 'categoryNotFound';
 

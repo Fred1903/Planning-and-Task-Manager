@@ -1,8 +1,44 @@
 import { getCategoryPath } from '../categories/category-path';
-import { TODO_ESTIMATE_MAX_MINUTES, TODO_TITLE_MAX_LENGTH } from '../config/constants';
+import {
+  DEFAULT_SLOT_MINUTES,
+  MINUTES_PER_DAY,
+  TODO_ESTIMATE_MAX_MINUTES,
+  TODO_TITLE_MAX_LENGTH,
+} from '../config/constants';
 import { isValidLocalDate } from '../dates/local-date';
+import { isValidTime, timeToMinutes } from '../dates/time-of-day';
 import type { Category } from '../types/category';
 import type { TodoInput, TodoValidationError } from '../types/todo';
+
+function isValidEstimate(estimate: number | null): boolean {
+  return (
+    estimate === null ||
+    (Number.isInteger(estimate) && estimate > 0 && estimate <= TODO_ESTIMATE_MAX_MINUTES)
+  );
+}
+
+function validateSchedule(input: TodoInput): TodoValidationError[] {
+  const errors: TodoValidationError[] = [];
+  if (input.scheduledDate !== null && !isValidLocalDate(input.scheduledDate)) {
+    errors.push('invalidScheduledDate');
+  }
+  if (input.scheduledStart === null) {
+    return errors;
+  }
+  if (!isValidTime(input.scheduledStart)) {
+    errors.push('invalidStartTime');
+  } else if (
+    isValidEstimate(input.estimatedMinutes) &&
+    timeToMinutes(input.scheduledStart) + (input.estimatedMinutes ?? DEFAULT_SLOT_MINUTES) >
+      MINUTES_PER_DAY
+  ) {
+    errors.push('endsAfterMidnight');
+  }
+  if (input.scheduledDate === null) {
+    errors.push('startTimeWithoutDate');
+  }
+  return errors;
+}
 
 export function validateTodoInput(
   input: TodoInput,
@@ -21,15 +57,9 @@ export function validateTodoInput(
     errors.push('invalidDueDate');
   }
 
-  if (input.scheduledDate !== null && !isValidLocalDate(input.scheduledDate)) {
-    errors.push('invalidScheduledDate');
-  }
+  errors.push(...validateSchedule(input));
 
-  const estimate = input.estimatedMinutes;
-  if (
-    estimate !== null &&
-    (!Number.isInteger(estimate) || estimate <= 0 || estimate > TODO_ESTIMATE_MAX_MINUTES)
-  ) {
+  if (!isValidEstimate(input.estimatedMinutes)) {
     errors.push('invalidEstimate');
   }
 

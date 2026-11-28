@@ -16,6 +16,7 @@ const valid: TodoInput = {
   priority: 'important',
   dueDate: '2026-03-10',
   scheduledDate: null,
+  scheduledStart: null,
   estimatedMinutes: 45,
 };
 
@@ -41,6 +42,19 @@ describe('validateTodoInput', () => {
     expect(validateTodoInput({ ...valid, scheduledDate: '10/03/2026' }, categories)).toEqual([
       'invalidScheduledDate',
     ]);
+  });
+
+  it('accepts a timed to-do and rejects invalid time slots', () => {
+    const timed = { ...valid, scheduledDate: '2026-03-10', scheduledStart: '09:30' };
+    expect(validateTodoInput(timed, categories)).toEqual([]);
+    expect(validateTodoInput({ ...timed, scheduledStart: '9h30' }, categories)).toEqual(['invalidStartTime']);
+    expect(validateTodoInput({ ...timed, scheduledDate: null }, categories)).toEqual(['startTimeWithoutDate']);
+    expect(
+      validateTodoInput({ ...timed, scheduledStart: '23:30', estimatedMinutes: 60 }, categories),
+    ).toEqual(['endsAfterMidnight']);
+    expect(
+      validateTodoInput({ ...timed, scheduledStart: '23:30', estimatedMinutes: null }, categories),
+    ).toEqual([]);
   });
 
   it('rejects non-positive, fractional or too large estimates', () => {

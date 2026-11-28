@@ -14,9 +14,13 @@ interface TodoItemProps {
   todo: Todo;
   categories: readonly Category[];
   today: string;
+  /** Context-specific action shown first, e.g. "move to today". */
+  extraAction?: { label: string; onClick: () => void };
+  /** Inside a single-day view: show the start time instead of the planned day. */
+  inDayView?: boolean;
 }
 
-export function TodoItem({ todo, categories, today }: TodoItemProps) {
+export function TodoItem({ todo, categories, today, extraAction, inDayView = false }: TodoItemProps) {
   const [mode, setMode] = useState<ItemMode>('view');
   const { setTodoCompleted, unscheduleTodo, removeTodo } = useTodoActions();
   const isDone = todo.completedAt !== null;
@@ -42,7 +46,7 @@ export function TodoItem({ todo, categories, today }: TodoItemProps) {
         />
         <div className={styles.content}>
           <span className={styles.title}>{todo.title}</span>
-          <TodoMeta todo={todo} categories={categories} today={today} />
+          <TodoMeta todo={todo} categories={categories} today={today} timeOnly={inDayView} />
         </div>
       </div>
       {mode === 'confirmDelete' ? (
@@ -53,6 +57,11 @@ export function TodoItem({ todo, categories, today }: TodoItemProps) {
         />
       ) : (
         <div className={styles.actions}>
+          {extraAction && (
+            <Button variant="secondary" onClick={extraAction.onClick}>
+              {extraAction.label}
+            </Button>
+          )}
           {todo.scheduledDate !== null && (
             <Button variant="ghost" onClick={() => void unscheduleTodo(todo.id)}>
               {fr.todos.unschedule}

@@ -8,7 +8,7 @@ import {
 } from '@todoapp/shared';
 import { useCategories } from '../../hooks/use-categories';
 import { useTodos } from '../../hooks/use-todos';
-import { useToday } from '../../hooks/use-today';
+import { useToday } from '../../hooks/use-clock';
 import { fr } from '../../i18n/fr';
 import { QuickAdd } from './quick-add';
 import { TodoGroupSection } from './todo-group-section';

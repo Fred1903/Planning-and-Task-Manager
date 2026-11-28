@@ -12,6 +12,7 @@ export function useTodoActions() {
     updateTodo: todoService.update,
     setTodoCompleted: todoService.setCompleted,
     unscheduleTodo: todoService.unschedule,
+    rescheduleTodo: todoService.reschedule,
     removeTodo: todoService.remove,
   };
 }

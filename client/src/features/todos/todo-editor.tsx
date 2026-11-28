@@ -26,6 +26,7 @@ export function TodoEditor({ todo, onDone }: { todo: Todo; onDone: () => void })
   const [priority, setPriority] = useState(todo.priority);
   const [dueDate, setDueDate] = useState(todo.dueDate ?? '');
   const [scheduledDate, setScheduledDate] = useState(todo.scheduledDate ?? '');
+  const [scheduledStart, setScheduledStart] = useState(todo.scheduledStart ?? '');
   const [estimate, setEstimate] = useState(todo.estimatedMinutes?.toString() ?? '');
   const [errors, setErrors] = useState<TodoError[]>([]);
 
@@ -37,6 +38,7 @@ export function TodoEditor({ todo, onDone }: { todo: Todo; onDone: () => void })
       priority,
       dueDate: emptyToNull(dueDate),
       scheduledDate: emptyToNull(scheduledDate),
+      scheduledStart: emptyToNull(scheduledStart),
       estimatedMinutes: estimate === '' ? null : Number(estimate),
     });
     if (result.ok) {
@@ -80,6 +82,10 @@ export function TodoEditor({ todo, onDone }: { todo: Todo; onDone: () => void })
       <label>
         <span>{fr.todos.scheduledDateLabel}</span>
         <input type="date" value={scheduledDate} onChange={(event) => setScheduledDate(event.target.value)} />
+      </label>
+      <label>
+        <span>{fr.todos.startTimeLabel}</span>
+        <input type="time" value={scheduledStart} onChange={(event) => setScheduledStart(event.target.value)} />
       </label>
       <label>
         <span>{fr.todos.estimateLabel}</span>
