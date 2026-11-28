@@ -1,0 +1,30 @@
+.dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--space-6));
+  margin: auto 0 0;
+  padding: var(--space-5) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  border: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-xl);
+}
+
+@media (min-width: 640px) {
+  .dialog {
+    width: min(100% - 2 * var(--space-4), var(--content-max-width));
+    margin: auto;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+}

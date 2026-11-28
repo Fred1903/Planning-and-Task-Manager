@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/nunito';
 import './styles/tokens.css';
 import './styles/themes.css';
 import './styles/global.css';

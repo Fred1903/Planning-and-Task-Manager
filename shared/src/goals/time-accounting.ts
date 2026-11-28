@@ -23,3 +23,16 @@ export function belongsToCategory(todo: Todo, categoryId: string, categories: re
 export function dayOf(todo: Todo): string | null {
   return todo.scheduledDate ?? todo.dueDate;
 }
+
+export interface TimeTotals {
+  plannedMinutes: number;
+  realizedMinutes: number;
+}
+
+/** Planned and actually done time of a set of to-dos (e.g. one day). */
+export function sumTime(todos: readonly Todo[]): TimeTotals {
+  return {
+    plannedMinutes: todos.reduce((sum, todo) => sum + plannedMinutesOf(todo), 0),
+    realizedMinutes: todos.reduce((sum, todo) => sum + realizedMinutesOf(todo), 0),
+  };
+}

@@ -35,7 +35,6 @@ export function SyncSettings() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>{fr.sync.title}</h2>
       <p className={styles.status} data-error={status.lastError !== null} role="status">
         {message}
       </p>

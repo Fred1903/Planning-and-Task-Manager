@@ -1,19 +1,29 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
-.columns {
+.columns,
+.main {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 }
 
+.main {
+  min-width: 0;
+}
+
 @media (min-width: 1024px) {
   .columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
     align-items: start;
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--touch-target) + var(--space-6));
   }
 }

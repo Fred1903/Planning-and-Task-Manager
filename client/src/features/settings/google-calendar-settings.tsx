@@ -22,7 +22,6 @@ export function GoogleCalendarSettings() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>{t.title}</h2>
       {state.kind === 'unreachable' && <p className={styles.status} data-error>{t.unreachable}</p>}
       {state.kind === 'ready' && (
         <div className={styles.status} role="status" data-error={state.status.lastError !== null}>

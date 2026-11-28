@@ -1,12 +1,16 @@
 /* Non-color design tokens. Colors live in themes.css. */
 :root {
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  /* Bundled with the app (works offline). Display face for titles only; numbers use the text face. */
+  --font-family: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.625rem;
+  --font-size-2xl: 2.25rem;
+  --font-size-hero: 3rem;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -19,8 +23,9 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
+  --radius-sm: 0.6875rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.375rem;
   --radius-full: 999px;
 
   --touch-target: 44px;
@@ -32,4 +37,7 @@
   --timeline-label-width: 3.5rem;
 
   --transition-fast: 150ms ease;
+
+  --fab-size: 3.5rem;
+  --bottom-nav-height: calc(var(--touch-target) + var(--space-4));
 }

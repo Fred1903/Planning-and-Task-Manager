@@ -30,7 +30,6 @@ export function PlannerSettings() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>{t.title}</h2>
       <p className={styles.hint}>{t.hint}</p>
       <form className={styles.form} onSubmit={handleSubmit}>
         <label>

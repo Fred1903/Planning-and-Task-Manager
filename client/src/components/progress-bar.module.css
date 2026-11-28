@@ -1,7 +1,8 @@
+/* --bar-fill / --bar-track let a parent restyle the bar (e.g. on a colored card). */
 .bar {
   height: var(--space-2);
   border-radius: var(--radius-full);
-  background: linear-gradient(var(--color-primary), var(--color-primary)) no-repeat left / var(--percent) 100%,
-    var(--color-surface-muted);
+  background: linear-gradient(var(--bar-fill, var(--color-primary)), var(--bar-fill, var(--color-primary))) no-repeat left / var(--percent) 100%,
+    var(--bar-track, var(--color-surface-muted));
   transition: background-size var(--transition-fast);
 }

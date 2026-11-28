@@ -11,6 +11,7 @@ import {
 } from '@todoapp/shared';
 import { Button } from '../../components/button';
 import { PeriodNavigator } from '../../components/period-navigator';
+import { SegmentedControl } from '../../components/segmented-control';
 import { DESKTOP_MEDIA_QUERY } from '../../config/constants';
 import { useCategories } from '../../hooks/use-categories';
 import { useNow } from '../../hooks/use-clock';
@@ -30,6 +31,8 @@ import { WeekReview } from '../review/week-review';
 import { WeekAgenda } from './week-agenda';
 import { WeekGrid } from './week-grid';
 import styles from './week-page.module.css';
+
+const VIEWS = ['calendar', 'review'] as const;
 
 export function WeekPage() {
   const now = useNow();
@@ -61,6 +64,7 @@ export function WeekPage() {
   return (
     <div className={styles.page}>
       <PeriodNavigator
+        eyebrow={fr.calendar.week.eyebrow}
         title={formatWeekTitle(range)}
         previousLabel={fr.calendar.week.previous}
         nextLabel={fr.calendar.week.next}
@@ -68,6 +72,16 @@ export function WeekPage() {
         onNext={() => navigation.setDate(addDaysToLocalDate(anchor, DAYS_PER_WEEK))}
         current={isCurrentWeek ? undefined : { label: fr.calendar.week.current, onClick: () => navigation.setDate(null) }}
       />
+      {mode !== 'plan' && (
+        <div className={styles.toolbar}>
+          <SegmentedControl label={fr.calendar.week.viewLabel} options={VIEWS} labels={fr.calendar.week.viewLabels} value={mode} onChange={setMode} />
+          {mode === 'calendar' && (
+            <Button variant="secondary" className={styles.planButton} onClick={() => setMode('plan')}>
+              {fr.planner.open}
+            </Button>
+          )}
+        </div>
+      )}
       {mode === 'plan' && (
         <SuggestionPanel
           anchor={anchor}
@@ -100,14 +114,6 @@ export function WeekPage() {
             {prayerCount.total > 0 && (
               <span className={styles.prayers}>{fr.prayers.weekCount(prayerCount.done, prayerCount.total)}</span>
             )}
-            <div className={styles.actions}>
-              <Button variant="secondary" onClick={() => setMode('plan')}>
-                {fr.planner.open}
-              </Button>
-              <Button variant="primary" onClick={() => setMode('review')}>
-                {fr.review.open}
-              </Button>
-            </div>
           </div>
           {appliedCount > 0 && <p className={styles.applied} role="status">{fr.planner.applied(appliedCount)}</p>}
           <GoalProgressList period="week" range={range} instances={weekTodos} categories={categories} />

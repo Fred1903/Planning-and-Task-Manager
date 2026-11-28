@@ -15,7 +15,7 @@
 
 @media (min-width: 640px) {
   .summary {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
   }
 }
@@ -26,10 +26,16 @@
   font-weight: var(--font-weight-medium);
 }
 
-.actions {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
+}
+
+.planButton {
+  border-radius: var(--radius-full);
 }
 
 .applied {

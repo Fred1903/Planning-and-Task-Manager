@@ -62,6 +62,13 @@ export function formatMonthTitle(localDate: string): string {
   return capitalize(monthYearFormat.format(parseLocalDate(localDate)));
 }
 
+const monthShortFormat = new Intl.DateTimeFormat(DATE_LOCALE, { month: 'short' });
+
+/** "nov." */
+export function formatMonthShort(localDate: string): string {
+  return monthShortFormat.format(parseLocalDate(localDate));
+}
+
 /** "Novembre" */
 export function formatMonthName(localDate: string): string {
   return capitalize(monthFormat.format(parseLocalDate(localDate)));
@@ -75,6 +82,23 @@ export function formatYear(localDate: string): string {
 /** "lun. 23" */
 export function formatDayHeader(localDate: string): string {
   return dayHeaderFormat.format(parseLocalDate(localDate));
+}
+
+const dayMonthLongFormat = new Intl.DateTimeFormat(DATE_LOCALE, { day: 'numeric', month: 'long' });
+
+/** "23 nov." */
+export function formatDayMonthShort(localDate: string): string {
+  return dayMonthFormat.format(parseLocalDate(localDate));
+}
+
+/** "10 mars" */
+export function formatDayMonth(localDate: string): string {
+  return dayMonthLongFormat.format(parseLocalDate(localDate));
+}
+
+/** "Lundi" */
+export function formatWeekday(localDate: string): string {
+  return capitalize(weekdayFormats.long.format(parseLocalDate(localDate)));
 }
 
 /** "Lundi 10 mars" */

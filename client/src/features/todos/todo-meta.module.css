@@ -15,11 +15,21 @@
 }
 
 .chip[data-priority='mandatory'] {
-  color: var(--color-priority-mandatory);
+  background: var(--color-priority-mandatory);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
 }
 
 .chip[data-priority='important'] {
-  color: var(--color-priority-important);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  font-weight: var(--font-weight-bold);
+}
+
+.chip[data-priority='optional'] {
+  background: transparent;
+  outline: 1.5px dashed var(--color-text-muted);
+  outline-offset: -1.5px;
 }
 
 .chip[data-overdue='true'] {

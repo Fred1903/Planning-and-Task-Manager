@@ -4,7 +4,7 @@ import { makeTodo } from '../todos/test-fixtures';
 import type { Goal } from '../types/goal';
 import { computeGoalProgress } from './goal-progress';
 import { validateGoalInput } from './goal-validation';
-import { plannedMinutesOf, realizedMinutesOf } from './time-accounting';
+import { plannedMinutesOf, realizedMinutesOf, sumTime } from './time-accounting';
 
 const DONE = '2026-03-10T20:00:00.000Z';
 // Week of Monday 2026-03-09 to Sunday 2026-03-15.
@@ -38,6 +38,15 @@ describe('time accounting', () => {
     expect(realizedMinutesOf({ ...timed, completedAt: DONE })).toBe(60);
     expect(realizedMinutesOf({ ...timed, completedAt: DONE, actualMinutes: 45 })).toBe(45);
     expect(plannedMinutesOf(makeTodo({ id: 'u' }))).toBe(0);
+  });
+
+  it('sums planned and realized time', () => {
+    const list = [
+      makeTodo({ id: 'a', estimatedMinutes: 60, completedAt: DONE, actualMinutes: 30 }),
+      makeTodo({ id: 'b', estimatedMinutes: 45 }),
+    ];
+    expect(sumTime(list)).toEqual({ plannedMinutes: 105, realizedMinutes: 30 });
+    expect(sumTime([])).toEqual({ plannedMinutes: 0, realizedMinutes: 0 });
   });
 });
 

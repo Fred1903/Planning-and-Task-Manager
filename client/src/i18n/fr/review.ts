@@ -19,6 +19,11 @@ export const review = {
   notDone: 'Non terminées',
   postponed: 'Reportées',
   categoriesTitle: 'Par catégorie',
+  timeChartTitle: 'Temps réalisé par catégorie',
+  timeOf: (realized: string, planned: string) => `${realized} sur ${planned}`,
+  hours: (hours: number) => `${Number(hours.toFixed(1))} h`,
+  completionChartTitle: 'Taux de réalisation des dernières semaines',
+  completionTooltip: (week: string, done: number, total: number, percent: number) => `${week} : ${done} / ${total} faites · ${percent} %`,
   columns: {
     category: 'Catégorie',
     planned: 'Prévu',

@@ -42,7 +42,6 @@ export function PrayerSettings() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>{fr.prayers.title}</h2>
       <form className={styles.form} onSubmit={handleSubmit}>
         <label className={styles.toggle}>
           <input type="checkbox" checked={draft.enabled} onChange={(event) => update({ enabled: event.target.checked })} />

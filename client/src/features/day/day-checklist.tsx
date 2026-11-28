@@ -1,7 +1,5 @@
 import { groupDayTodosByPriority, type Category, type TodoInstance } from '@todoapp/shared';
-import type { PrayerEntry } from '../../hooks/use-prayers';
 import { fr } from '../../i18n/fr';
-import { PrayerChecklist } from '../prayers/prayer-checklist';
 import { TodoItem } from '../todos/todo-item';
 import styles from './day-checklist.module.css';
 
@@ -9,17 +7,15 @@ interface DayChecklistProps {
   dayTodos: readonly TodoInstance[];
   categories: readonly Category[];
   today: string;
-  prayers: readonly PrayerEntry[];
 }
 
 /** The day's to-dos with checkboxes, grouped from fixed obligations to optional goals. */
-export function DayChecklist({ dayTodos, categories, today, prayers }: DayChecklistProps) {
+export function DayChecklist({ dayTodos, categories, today }: DayChecklistProps) {
   const groups = groupDayTodosByPriority(dayTodos);
 
   return (
-    <section className={styles.checklist}>
-      <h2 className={styles.title}>{fr.day.checklistTitle}</h2>
-      {prayers.length > 0 && <PrayerChecklist entries={prayers} />}
+    <div className={styles.checklist}>
+      {groups.length === 0 && <p className={styles.empty}>{fr.day.checklistEmpty}</p>}
       {groups.map((group) => (
         <div key={group.priority} className={styles.group} data-priority={group.priority}>
           <h3 className={styles.groupTitle}>
@@ -35,6 +31,6 @@ export function DayChecklist({ dayTodos, categories, today, prayers }: DayCheckl
           </ul>
         </div>
       ))}
-    </section>
+    </div>
   );
 }

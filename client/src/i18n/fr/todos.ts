@@ -63,6 +63,7 @@ export const todos = {
   startTimeLabel: 'Heure',
   estimateLabel: 'Durée (min)',
   unschedule: 'Remettre en vrac',
+  actionsFor: (title: string) => `Actions pour « ${title} »`,
   actualTime: (duration: string) => `⏱ ${duration}`,
   addActualTime: '⏱ Temps passé ?',
   actualTimeLabel: 'Temps réellement passé (min)',

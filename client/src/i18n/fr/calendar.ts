@@ -3,6 +3,9 @@ export const calendar = {
     previous: 'Semaine précédente',
     next: 'Semaine suivante',
     current: 'Cette semaine',
+    eyebrow: 'Semaine',
+    viewLabel: 'Affichage de la semaine',
+    viewLabels: { calendar: 'Planning', review: 'Bilan de la semaine' },
     progress: (done: number, total: number) => `${done} / ${total} terminé${done > 1 ? 's' : ''} cette semaine`,
     progressLabel: 'Progression de la semaine',
     nothingPlanned: 'Rien de prévu cette semaine.',
@@ -26,6 +29,8 @@ export const calendar = {
     plannedTime: 'Temps planifié',
     noPlannedTime: 'Aucun temps planifié',
     legend: 'Jours avec une échéance ou une obligation fixe',
+    timeChartTitle: 'Temps réalisé par mois',
+    monthTime: (month: string, realized: string, planned: string) => `${month} : ${realized} réalisées sur ${planned} prévues`,
   },
   unplanned: {
     title: 'En vrac',

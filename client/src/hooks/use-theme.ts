@@ -1,17 +1,24 @@
 import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { DEFAULT_THEME, type ThemeId } from '../config/constants';
-import { themeService } from '../services/theme-service';
+import { DARK_SCHEME_QUERY, DEFAULT_PALETTE, DEFAULT_THEME_MODE } from '../config/constants';
+import { themeService, type ThemeChoice } from '../services/theme-service';
+import { useMediaQuery } from './use-media-query';
 
-export function useTheme(): { theme: ThemeId; setTheme: (theme: ThemeId) => Promise<void> } {
-  const theme = useLiveQuery(() => themeService.getTheme(), []) ?? DEFAULT_THEME;
-  return { theme, setTheme: themeService.setTheme };
+const DEFAULT_CHOICE: ThemeChoice = { mode: DEFAULT_THEME_MODE, palette: DEFAULT_PALETTE };
+
+export function useTheme() {
+  const choice = useLiveQuery(() => themeService.getTheme(), []) ?? DEFAULT_CHOICE;
+  return { ...choice, setMode: themeService.setMode, setPalette: themeService.setPalette };
 }
 
-/** Applies the stored theme to the document root, where themes.css reads it. */
+/** Applies palette and mode to <html>, where themes.css reads them; "auto" follows the device. */
 export function useApplyTheme(): void {
-  const { theme } = useTheme();
+  const { mode, palette } = useTheme();
+  const prefersDark = useMediaQuery(DARK_SCHEME_QUERY);
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    const root = document.documentElement;
+    root.dataset.palette = palette;
+    root.dataset.mode = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
+  }, [mode, palette, prefersDark]);
 }

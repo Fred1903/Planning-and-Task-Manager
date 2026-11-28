@@ -9,16 +9,16 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-prayer);
+  font-size: var(--font-size-lg);
 }
 
 .count {
   padding: 0 var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-surface-muted);
+  background: var(--color-prayer-surface);
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
 }
 
 .count[data-complete='true'] {
@@ -28,43 +28,69 @@
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.row {
+.tile {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: 2px;
   min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  border-left: 3px solid var(--color-prayer);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-prayer) 35%, transparent);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
   cursor: pointer;
+  transition: background var(--transition-fast);
 }
 
-.row input {
+.tile input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tile:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.check {
+  display: grid;
+  place-items: center;
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: var(--color-prayer);
+  border: 2px solid var(--color-prayer);
+  border-radius: var(--radius-full);
 }
 
 .name {
-  font-weight: var(--font-weight-medium);
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .time {
-  margin-left: auto;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
-.row[data-done='true'] .name {
-  color: var(--color-text-muted);
-  text-decoration: line-through;
+.tile[data-done='true'] {
+  border-color: var(--color-prayer);
+  background: var(--color-prayer-surface);
+}
+
+.tile[data-done='true'] .check {
+  background: var(--color-prayer);
+  color: var(--color-on-primary);
 }

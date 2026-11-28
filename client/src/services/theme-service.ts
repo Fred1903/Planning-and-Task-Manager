@@ -1,17 +1,38 @@
-import { DEFAULT_THEME, SETTING_KEYS, THEMES, type ThemeId } from '../config/constants';
+import {
+  DEFAULT_PALETTE,
+  DEFAULT_THEME_MODE,
+  PALETTES,
+  SETTING_KEYS,
+  THEME_MODES,
+  type PaletteId,
+  type ThemeMode,
+} from '../config/constants';
 import { settingRepository } from '../db/setting-repository';
 
-function isThemeId(value: string | undefined): value is ThemeId {
-  return THEMES.some((theme) => theme === value);
+function pick<T extends string>(options: readonly T[], value: string | undefined, fallback: T): T {
+  return options.find((option) => option === value) ?? fallback;
 }
 
+export interface ThemeChoice {
+  mode: ThemeMode;
+  palette: PaletteId;
+}
+
+/** Appearance preferences (synced, so every device looks the same). */
 export const themeService = {
-  async getTheme(): Promise<ThemeId> {
-    const stored = await settingRepository.get(SETTING_KEYS.theme);
-    return isThemeId(stored) ? stored : DEFAULT_THEME;
+  async getTheme(): Promise<ThemeChoice> {
+    const [mode, palette] = await Promise.all([
+      settingRepository.get(SETTING_KEYS.theme),
+      settingRepository.get(SETTING_KEYS.palette),
+    ]);
+    return { mode: pick(THEME_MODES, mode, DEFAULT_THEME_MODE), palette: pick(PALETTES, palette, DEFAULT_PALETTE) };
   },
 
-  setTheme(theme: ThemeId): Promise<void> {
-    return settingRepository.set(SETTING_KEYS.theme, theme);
+  setMode(mode: ThemeMode): Promise<void> {
+    return settingRepository.set(SETTING_KEYS.theme, mode);
+  },
+
+  setPalette(palette: PaletteId): Promise<void> {
+    return settingRepository.set(SETTING_KEYS.palette, palette);
   },
 };

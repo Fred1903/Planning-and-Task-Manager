@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import {
   addDaysToLocalDate,
   getOverdueTodos,
   getTodosForDay,
   minutesSinceMidnight,
   toLocalDate,
+  weekRange,
 } from '@todoapp/shared';
 import { PeriodNavigator } from '../../components/period-navigator';
 import { useCategories } from '../../hooks/use-categories';
@@ -13,13 +13,12 @@ import { useCalendarEventSlots } from '../../hooks/use-calendar-events';
 import { usePrayerSchedule } from '../../hooks/use-prayers';
 import { useTodoInstances, useTodos } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
-import { formatLongDate } from '../../i18n/format';
+import { formatDayMonth, formatWeekday } from '../../i18n/format';
 import { useNavigation } from '../../navigation/navigation';
-import { TodoDialog } from '../calendar/todo-dialog';
-import { QuickAdd } from '../todos/quick-add';
-import { DayChecklist } from './day-checklist';
+import { GoalProgressList } from '../goals/goal-progress-list';
+import { PrayerChecklist } from '../prayers/prayer-checklist';
 import { DaySummary } from './day-summary';
-import { DayTimeline } from './day-timeline';
+import { MyDay } from './my-day';
 import { OverdueList } from './overdue-list';
 import styles from './day-page.module.css';
 
@@ -28,28 +27,30 @@ export function DayPage() {
   const today = toLocalDate(now);
   const navigation = useNavigation();
   const day = navigation.date ?? today;
-  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const week = weekRange(day);
   const todos = useTodos();
-  const instances = useTodoInstances({ start: day, end: day });
+  const weekInstances = useTodoInstances(week);
   const categories = useCategories();
   const prayers = usePrayerSchedule({ start: day, end: day });
   const events = useCalendarEventSlots({ start: day, end: day });
 
-  if (todos === undefined || instances === undefined || categories === undefined) {
+  if (todos === undefined || weekInstances === undefined || categories === undefined) {
     return null;
   }
 
   const isToday = day === today;
   const nowMinutes = minutesSinceMidnight(now);
-  const dayTodos = getTodosForDay(instances, day);
+  const dayTodos = getTodosForDay(weekInstances, day);
+  const dayPrayers = prayers.get(day) ?? [];
   const overdueTodos = isToday ? getOverdueTodos(todos, today) : [];
-  const editingInstance = dayTodos.find((instance) => instance.key === editingKey);
   const goToDay = (newDay: string) => navigation.setDate(newDay === today ? null : newDay);
+  const weekday = formatWeekday(day);
 
   return (
     <div className={styles.page}>
       <PeriodNavigator
-        title={formatLongDate(day)}
+        eyebrow={isToday ? fr.day.weekdayToday(weekday) : weekday}
+        title={formatDayMonth(day)}
         previousLabel={fr.day.previousDay}
         nextLabel={fr.day.nextDay}
         onPrevious={() => goToDay(addDaysToLocalDate(day, -1))}
@@ -57,24 +58,23 @@ export function DayPage() {
         current={isToday ? undefined : { label: fr.day.backToToday, onClick: () => goToDay(today) }}
       />
       <DaySummary dayTodos={dayTodos} nowMinutes={isToday ? nowMinutes : null} categories={categories} />
-      <QuickAdd defaultCategoryId={null} scheduledDate={day} />
-      {overdueTodos.length > 0 && (
-        <OverdueList todos={overdueTodos} categories={categories} today={today} />
-      )}
       <div className={styles.columns}>
-        <DayChecklist dayTodos={dayTodos} categories={categories} today={today} prayers={prayers.get(day) ?? []} />
-        <DayTimeline
-          day={day}
-          dayTodos={dayTodos}
-          categories={categories}
-          today={today}
-          nowMinutes={nowMinutes}
-          prayers={prayers}
-          events={events}
-          onSelect={setEditingKey}
-        />
+        <div className={styles.main}>
+          {dayPrayers.length > 0 && <PrayerChecklist entries={dayPrayers} />}
+          {overdueTodos.length > 0 && <OverdueList todos={overdueTodos} categories={categories} today={today} />}
+          <MyDay
+            dayTodos={dayTodos}
+            categories={categories}
+            today={today}
+            nowMinutes={isToday ? nowMinutes : null}
+            prayers={dayPrayers}
+            events={events.get(day) ?? []}
+          />
+        </div>
+        <aside className={styles.aside}>
+          <GoalProgressList period="week" range={week} instances={weekInstances} categories={categories} />
+        </aside>
       </div>
-      {editingInstance && <TodoDialog instance={editingInstance} onClose={() => setEditingKey(null)} />}
     </div>
   );
 }

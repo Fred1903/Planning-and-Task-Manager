@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { Category, EditScope, TodoInstance } from '@todoapp/shared';
-import { Button } from '../../components/button';
+import { getCategoryColor, type Category, type EditScope, type TodoInstance } from '@todoapp/shared';
 import { Confirmation } from '../../components/confirmation';
+import { Menu, type MenuAction } from '../../components/menu';
 import { ScopeChoice } from '../../components/scope-choice';
 import { useTodoActions } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
@@ -21,19 +21,33 @@ interface TodoItemProps {
   instance: TodoInstance;
   categories: readonly Category[];
   today: string;
-  /** Context-specific action shown first, e.g. "move to today". */
-  extraAction?: { label: string; onClick: () => void };
   /** Inside a single-day view: show the start time instead of the planned day. */
   inDayView?: boolean;
+  /** In the day timeline: the start time is shown beside the card. */
+  hideTime?: boolean;
 }
 
-export function TodoItem({ instance, categories, today, extraAction, inDayView = false }: TodoItemProps) {
+export function TodoItem({ instance, categories, today, inDayView = false, hideTime = false }: TodoItemProps) {
   const [mode, setMode] = useState<ItemMode>({ kind: 'view' });
   const { setInstanceCompleted, unscheduleTodo, removeInstance } = useTodoActions();
   const isOccurrence = instance.occurrenceDate !== null;
   const isSeries = instance.recurrence !== null && !isOccurrence;
   const isDone = instance.completedAt !== null;
   const backToView = () => setMode({ kind: 'view' });
+  const actions: MenuAction[] = [
+    {
+      label: fr.actions.edit,
+      onClick: () => setMode(isOccurrence ? { kind: 'chooseEditScope' } : { kind: 'edit', scope: 'following' }),
+    },
+    ...(instance.scheduledDate !== null && instance.recurrence === null
+      ? [{ label: fr.todos.unschedule, onClick: () => void unscheduleTodo(instance.id) }]
+      : []),
+    {
+      label: fr.actions.delete,
+      danger: true,
+      onClick: () => setMode(isOccurrence ? { kind: 'chooseDeleteScope' } : { kind: 'confirmDelete' }),
+    },
+  ];
 
   if (mode.kind === 'edit') {
     return (
@@ -44,7 +58,7 @@ export function TodoItem({ instance, categories, today, extraAction, inDayView =
   }
 
   return (
-    <div className={styles.item} data-priority={instance.priority} data-done={isDone}>
+    <div className={styles.item} data-done={isDone} style={{ '--category-color': getCategoryColor(instance.categoryId, categories) }}>
       <div className={styles.main}>
         {!isSeries && (
           <input
@@ -57,9 +71,10 @@ export function TodoItem({ instance, categories, today, extraAction, inDayView =
         )}
         <div className={styles.content}>
           <span className={styles.title}>{instance.title}</span>
-          <TodoMeta todo={instance} categories={categories} today={today} timeOnly={inDayView} />
+          <TodoMeta todo={instance} categories={categories} today={today} timeOnly={inDayView} hideTime={hideTime} />
           {isDone && <ActualTime instance={instance} />}
         </div>
+        {mode.kind === 'view' && <Menu label={fr.todos.actionsFor(instance.title)} actions={actions} />}
       </div>
       {mode.kind === 'chooseEditScope' && (
         <ScopeChoice action="edit" onChoose={(scope) => setMode({ kind: 'edit', scope })} onCancel={backToView} />
@@ -73,32 +88,6 @@ export function TodoItem({ instance, categories, today, extraAction, inDayView =
           actions={[{ label: fr.actions.confirmDelete, onClick: () => void removeInstance(instance, 'following') }]}
           onCancel={backToView}
         />
-      )}
-      {mode.kind === 'view' && (
-        <div className={styles.actions}>
-          {extraAction && (
-            <Button variant="secondary" onClick={extraAction.onClick}>
-              {extraAction.label}
-            </Button>
-          )}
-          {instance.scheduledDate !== null && instance.recurrence === null && (
-            <Button variant="ghost" onClick={() => void unscheduleTodo(instance.id)}>
-              {fr.todos.unschedule}
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            onClick={() => setMode(isOccurrence ? { kind: 'chooseEditScope' } : { kind: 'edit', scope: 'following' })}
-          >
-            {fr.actions.edit}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setMode(isOccurrence ? { kind: 'chooseDeleteScope' } : { kind: 'confirmDelete' })}
-          >
-            {fr.actions.delete}
-          </Button>
-        </div>
       )}
     </div>
   );

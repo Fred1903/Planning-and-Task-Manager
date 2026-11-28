@@ -2,18 +2,34 @@ import type { TimelineRange, TodoPriority } from '@todoapp/shared';
 
 export const DB_NAME = 'todoapp';
 
-export const THEMES = ['light', 'dark'] as const;
-export type ThemeId = (typeof THEMES)[number];
-export const DEFAULT_THEME: ThemeId = 'light';
+/** Light / dark, or follow the device. Stored under the historical 'theme' setting key. */
+export const THEME_MODES = ['light', 'dark', 'auto'] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];
+export const DEFAULT_THEME_MODE: ThemeMode = 'auto';
+
+/** Accent palettes, defined in styles/themes.css. */
+export const PALETTES = ['lavande', 'sauge', 'ocean', 'ambre', 'rose'] as const;
+export type PaletteId = (typeof PALETTES)[number];
+export const DEFAULT_PALETTE: PaletteId = 'lavande';
+export const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
 
 export const TABS = ['day', 'week', 'month', 'year', 'todos', 'settings'] as const;
 export type TabId = (typeof TABS)[number];
 export const DEFAULT_TAB: TabId = 'day';
+/** Tabs in the navigation bar; settings open from the header. */
+export const NAV_TABS: readonly TabId[] = ['day', 'week', 'month', 'year', 'todos'];
+/** Tabs that show the floating "+" button. */
+export const ADD_BUTTON_TABS: readonly TabId[] = ['day', 'week', 'month', 'todos'];
+/** Entries of the "+" sheet, in display order. */
+export const ADD_KINDS = ['task', 'event', 'class', 'recurring', 'goal'] as const;
+export type AddKind = (typeof ADD_KINDS)[number];
 /** Tabs whose page uses the wide content area (several columns on desktop). */
 export const WIDE_TABS: readonly TabId[] = ['day', 'week', 'month', 'year'];
 
 export const SETTING_KEYS = {
   theme: 'theme',
+  palette: 'palette',
+  profileName: 'profileName',
   prayers: 'prayers',
   planner: 'planner',
 } as const;
@@ -72,3 +88,10 @@ export const EVENT_MIN_DISPLAY_MINUTES = 15;
 
 /** Blocks shorter than this show their time and title on a single line. */
 export const SHORT_BLOCK_MINUTES = 45;
+
+export const PROFILE_NAME_MAX_LENGTH = 40;
+
+/** Past weeks shown in the review completion chart. */
+export const REVIEW_CHART_WEEKS = 8;
+/** Shortest free time shown between two items of the day list. */
+export const FREE_GAP_MIN_MINUTES = 15;

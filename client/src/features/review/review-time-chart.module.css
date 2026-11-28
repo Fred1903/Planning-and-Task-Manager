@@ -1,0 +1,108 @@
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label amount'
+    'bar bar';
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--color-primary-soft);
+}
+
+.row:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+.label {
+  grid-area: label;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  grid-area: amount;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  position: relative;
+  grid-area: bar;
+  height: 1rem;
+  background: linear-gradient(to right, var(--color-chart-grid) 1px, transparent 1px);
+}
+
+.track,
+.value {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.track {
+  background: color-mix(in srgb, var(--category-color, var(--color-primary)) 22%, var(--color-surface));
+}
+
+.value {
+  background: var(--category-color, var(--color-primary));
+}
+
+.scale {
+  position: relative;
+  height: 1rem;
+  margin: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.scale span {
+  white-space: nowrap;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.scale span:first-child {
+  transform: none;
+}
+
+.scale span:last-child {
+  transform: translateX(-100%);
+}
+
+@media (min-width: 640px) {
+  .row {
+    grid-template-columns: 10rem minmax(0, 1fr) 8rem;
+    grid-template-areas: 'label bar amount';
+    align-items: center;
+  }
+
+  .amount {
+    text-align: right;
+  }
+
+  .scale {
+    margin: 0 calc(8rem + var(--space-2) + var(--space-1)) 0 calc(10rem + var(--space-2) + var(--space-1));
+  }
+}

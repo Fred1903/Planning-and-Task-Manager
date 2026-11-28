@@ -62,6 +62,7 @@ export {
   type DayProgress,
   type PriorityGroup,
 } from './day/day-plan';
+export { withFreeGaps, type AgendaEntry, type AgendaRow } from './day/free-gaps';
 export type {
   Goal,
   GoalError,
@@ -125,9 +126,10 @@ export { DEFAULT_PLANNER_SETTINGS, isValidPlannerSettings, parsePlannerSettings 
 export { proposeSchedule, type PlannerInput } from './planner/schedule-planner';
 export { computeGoalProgress, toPercent } from './goals/goal-progress';
 export { validateGoalInput } from './goals/goal-validation';
-export { belongsToCategory, dayOf, plannedMinutesOf, realizedMinutesOf } from './goals/time-accounting';
+export { belongsToCategory, dayOf, plannedMinutesOf, realizedMinutesOf, sumTime, type TimeTotals } from './goals/time-accounting';
 export { buildWeekReview } from './review/week-review';
 export { buildReviewInsights } from './review/review-insights';
+export { timeByMonth, type MonthTotals } from './review/month-totals';
 export { snapDropStart, type DropTimeInput } from './day/drop-time';
 export {
   assignLanes,

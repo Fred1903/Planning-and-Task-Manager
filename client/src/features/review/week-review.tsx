@@ -9,6 +9,7 @@ import { ReviewCategoryTable } from './review-category-table';
 import { ReviewHistory } from './review-history';
 import { ReviewInsights } from './review-insights';
 import { ReviewSummary } from './review-summary';
+import { ReviewTimeChart } from './review-time-chart';
 import styles from './week-review.module.css';
 
 interface WeekReviewProps {
@@ -61,6 +62,7 @@ export function WeekReview({ week, today, onClose, onOpenWeek }: WeekReviewProps
         <>
           <ReviewInsights insights={data.insights} />
           <ReviewSummary totals={data.totals} postponedCount={stored?.postponedCount ?? 0} prayers={data.prayers} />
+          <ReviewTimeChart rows={data.rows} />
           <ReviewCategoryTable rows={data.rows} />
         </>
       )}

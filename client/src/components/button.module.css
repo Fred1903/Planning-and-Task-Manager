@@ -4,7 +4,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
   white-space: nowrap;
@@ -25,12 +25,12 @@
 }
 
 .secondary {
-  background: var(--color-surface-muted);
-  border-color: var(--color-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
 }
 
 .secondary:hover:not(:disabled) {
-  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) calc(var(--tint-strength) + 10%), var(--color-surface));
 }
 
 .ghost {

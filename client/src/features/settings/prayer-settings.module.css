@@ -4,11 +4,6 @@
   gap: var(--space-3);
 }
 
-.title {
-  margin: 0;
-  font-size: var(--font-size-lg);
-}
-
 .form {
   display: flex;
   flex-direction: column;

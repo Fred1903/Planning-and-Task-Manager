@@ -15,6 +15,7 @@ import { formatYear } from '../../i18n/format';
 import { useNavigation } from '../../navigation/navigation';
 import { CategoryMinutesBar } from '../calendar/category-minutes-bar';
 import { MiniMonth } from './mini-month';
+import { YearTimeChart } from './year-time-chart';
 import styles from './year-page.module.css';
 
 const MONTHS_PER_YEAR = 12;
@@ -67,6 +68,7 @@ export function YearPage() {
           <span className={styles.legendMark} aria-hidden /> {fr.calendar.year.legend}
         </p>
       </section>
+      <YearTimeChart todos={instances} date={year.start} />
       <div className={styles.months}>
         {months.map((month) => (
           <MiniMonth

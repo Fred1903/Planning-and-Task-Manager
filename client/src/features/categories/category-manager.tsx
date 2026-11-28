@@ -15,7 +15,6 @@ export function CategoryManager() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>{fr.categories.title}</h2>
 
       {tree.length === 0 && <p className={styles.empty}>{fr.categories.empty}</p>}
 

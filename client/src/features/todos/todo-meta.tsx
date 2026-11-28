@@ -10,17 +10,20 @@ interface TodoMetaProps {
   today: string;
   /** In a single-day view the planned day is implied: only the start time is shown. */
   timeOnly: boolean;
+  /** The start time is already shown next to the item (day timeline). */
+  hideTime?: boolean;
 }
 
-function ScheduleChip({ todo, timeOnly }: Pick<TodoMetaProps, 'todo' | 'timeOnly'>) {
+function ScheduleChip({ todo, timeOnly, hideTime }: Pick<TodoMetaProps, 'todo' | 'timeOnly' | 'hideTime'>) {
   if (todo.recurrence !== null && todo.occurrenceDate === null && todo.scheduledDate !== null) {
     const time = todo.scheduledStart === null ? '' : ` · ${todo.scheduledStart}`;
     return <span className={styles.chip}>🔁 {fr.recurrence.describe(todo.recurrence, todo.scheduledDate)}{time}</span>;
   }
   const repeat = todo.recurrence !== null ? '🔁 ' : '';
   if (timeOnly) {
-    return todo.scheduledStart === null && !repeat ? null : (
-      <span className={styles.chip}>{`${repeat}${todo.scheduledStart ?? ''}`.trim()}</span>
+    const start = hideTime ? null : todo.scheduledStart;
+    return start === null && !repeat ? null : (
+      <span className={styles.chip}>{`${repeat}${start ?? ''}`.trim()}</span>
     );
   }
   return todo.scheduledDate === null ? null : (
@@ -32,7 +35,7 @@ function ScheduleChip({ todo, timeOnly }: Pick<TodoMetaProps, 'todo' | 'timeOnly
 }
 
 /** Category, priority, due date, schedule or repetition, and estimate of a to-do, as small chips. */
-export function TodoMeta({ todo, categories, today, timeOnly }: TodoMetaProps) {
+export function TodoMeta({ todo, categories, today, timeOnly, hideTime = false }: TodoMetaProps) {
   const overdue = isTodoOverdue(todo, today);
 
   return (
@@ -48,7 +51,7 @@ export function TodoMeta({ todo, categories, today, timeOnly }: TodoMetaProps) {
             : fr.todos.due(formatShortDate(todo.dueDate))}
         </span>
       )}
-      <ScheduleChip todo={todo} timeOnly={timeOnly} />
+      <ScheduleChip todo={todo} timeOnly={timeOnly} hideTime={hideTime} />
       {todo.estimatedMinutes !== null && (
         <span className={styles.chip}>{formatDuration(todo.estimatedMinutes)}</span>
       )}

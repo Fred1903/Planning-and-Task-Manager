@@ -1,47 +1,102 @@
-/* Color themes. Components only use these semantic tokens, never raw colors. */
+/*
+ * Colors. A theme = a palette (one accent color) × a mode (light / dark), both set on <html>:
+ *   <html data-palette="sauge" data-mode="dark">
+ * A palette only defines its accent in each mode: backgrounds, cards, borders and greys are
+ * tinted from it below, so the whole screen follows the chosen color.
+ * Components only use the semantic tokens, never raw colors.
+ * Accents are validated for charts (lightness band, chroma, contrast) and text contrast in both modes.
+ * To add a palette: add a block here and its id in PALETTES (config/constants.ts).
+ */
+
+/* Palettes: the accent in each mode. */
 :root,
-[data-theme='light'] {
-  color-scheme: light;
-  --color-background: #f6f5fb;
-  --color-surface: #ffffff;
-  --color-surface-muted: #efedf7;
-  --color-border: #e2dff0;
-  --color-text: #1f1d2b;
-  --color-text-muted: #6b6880;
-  --color-primary: #7c6cf0;
-  --color-primary-hover: #6a59e6;
-  --color-on-primary: #ffffff;
-  --color-danger: #d64560;
-  --color-danger-surface: #fdecef;
-  --color-focus: #7c6cf066;
-  --color-priority-mandatory: #d64560;
-  --color-priority-important: #7c6cf0;
-  --color-priority-optional: #9a97ad;
-  --color-prayer: #1f9d8a;
-  --color-external: #4a7fc1;
-  --color-external-surface: #e3ecf7;
-  --shadow-card: 0 1px 3px #1f1d2b14, 0 4px 16px #1f1d2b0a;
+[data-palette='lavande'] {
+  --accent-light: #6d5bd0;
+  --accent-dark: #9184f5;
 }
 
-[data-theme='dark'] {
+[data-palette='sauge'] {
+  --accent-light: #2e8a57;
+  --accent-dark: #45b27c;
+}
+
+[data-palette='ocean'] {
+  --accent-light: #2f6db0;
+  --accent-dark: #5b9fe6;
+}
+
+[data-palette='ambre'] {
+  --accent-light: #b0611a;
+  --accent-dark: #d98236;
+}
+
+[data-palette='rose'] {
+  --accent-light: #c93a73;
+  --accent-dark: #e86894;
+}
+
+/* Modes: neutrals tinted with the accent, plus fixed semantic colors. */
+:root,
+[data-mode='light'] {
+  color-scheme: light;
+  --color-primary: var(--accent-light);
+  --color-background: color-mix(in oklab, var(--color-primary) 6%, #fffdfd);
+  --color-surface: color-mix(in oklab, var(--color-primary) 2%, #ffffff);
+  --color-surface-muted: color-mix(in oklab, var(--color-primary) 10%, #ffffff);
+  --color-border: color-mix(in oklab, var(--color-primary) 20%, #ffffff);
+  --color-text: color-mix(in oklab, var(--color-primary) 22%, #1a1519);
+  --color-text-muted: color-mix(in oklab, var(--color-primary) 35%, #55505b);
+  --color-on-primary: #ffffff;
+  --color-danger: #c8364f;
+  --color-danger-surface: #fcebee;
+  --color-priority-mandatory: #c8364f;
+  --color-priority-optional: color-mix(in oklab, var(--color-primary) 25%, #9a97a0);
+  --color-prayer: #a07c1a;
+  --color-prayer-surface: #f6eed6;
+  --color-external: #4a7fc1;
+  --color-external-surface: #e3ecf7;
+  --shadow-card: 0 6px 22px color-mix(in srgb, var(--color-primary) 11%, transparent);
+  --tint-strength: 14%;
+}
+
+[data-mode='dark'] {
   color-scheme: dark;
-  --color-background: #15141c;
-  --color-surface: #1f1d29;
-  --color-surface-muted: #2a2836;
-  --color-border: #34313f;
-  --color-text: #f1effa;
-  --color-text-muted: #a19db5;
-  --color-primary: #a99cff;
-  --color-primary-hover: #bcb2ff;
-  --color-on-primary: #15141c;
+  --color-primary: var(--accent-dark);
+  --color-background: color-mix(in oklab, var(--color-primary) 7%, #121015);
+  --color-surface: color-mix(in oklab, var(--color-primary) 10%, #1b191f);
+  --color-surface-muted: color-mix(in oklab, var(--color-primary) 16%, #232129);
+  --color-border: color-mix(in oklab, var(--color-primary) 26%, #2a2830);
+  --color-text: color-mix(in oklab, var(--color-primary) 12%, #f7f4f8);
+  --color-text-muted: color-mix(in oklab, var(--color-primary) 30%, #b2adb8);
+  --color-on-primary: #131219;
   --color-danger: #ff7a90;
   --color-danger-surface: #3a1f27;
-  --color-focus: #a99cff66;
   --color-priority-mandatory: #ff7a90;
-  --color-priority-important: #a99cff;
-  --color-priority-optional: #7d7990;
-  --color-prayer: #4fd1bd;
+  --color-priority-optional: color-mix(in oklab, var(--color-primary) 25%, #7d7990);
+  --color-prayer: #d9b24e;
+  --color-prayer-surface: #3a3220;
   --color-external: #7fa8dc;
   --color-external-surface: #24303f;
-  --shadow-card: 0 1px 3px #00000066;
+  --shadow-card: 0 6px 22px #00000059;
+  --tint-strength: 22%;
+}
+
+/* Derived from the accent: hover, focus ring, tinted surfaces, page and hero gradients. */
+:root {
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 85%, var(--color-text));
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) var(--tint-strength), var(--color-surface));
+  --color-focus: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --color-priority-important: var(--color-primary);
+  /* Chart track: a lighter step of the accent, so planned vs done reads on one hue. */
+  --color-chart-track: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+  --color-chart-grid: var(--color-border);
+  --gradient-page:
+    radial-gradient(ellipse 80% 50% at 10% 0%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 30%, color-mix(in srgb, var(--color-prayer) 8%, transparent), transparent),
+    var(--color-background);
+  --gradient-hero: linear-gradient(
+    135deg,
+    var(--color-primary),
+    color-mix(in srgb, var(--color-primary) 70%, var(--color-prayer))
+  );
 }

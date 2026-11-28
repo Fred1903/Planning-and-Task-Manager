@@ -3,6 +3,7 @@ import {
   getNextTimedTodo,
   getSlotMinutes,
   minutesToTime,
+  sumTime,
   timeToMinutes,
   type Category,
   type Todo,
@@ -10,6 +11,7 @@ import {
 import { CategoryBadge } from '../../components/category-badge';
 import { ProgressBar } from '../../components/progress-bar';
 import { fr } from '../../i18n/fr';
+import { formatDuration } from '../../i18n/format';
 import styles from './day-summary.module.css';
 
 interface DaySummaryProps {
@@ -32,22 +34,47 @@ function NextUp({ todo, nowMinutes, categories }: { todo: Todo; nowMinutes: numb
   );
 }
 
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className={styles.stat}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+/** Headline card of the day (share done, counts, time done vs planned) and the next timed to-do. */
 export function DaySummary({ dayTodos, nowMinutes, categories }: DaySummaryProps) {
   const progress = getDayProgress(dayTodos);
+  const time = sumTime(dayTodos);
   const next = nowMinutes === null ? null : getNextTimedTodo(dayTodos, nowMinutes);
   const isAllDone = progress.total > 0 && progress.done === progress.total;
 
   return (
     <section className={styles.summary}>
-      <div className={styles.progress}>
-        <div className={styles.progressText}>
-          <span className={styles.percent}>{progress.percent} %</span>
-          <span className={styles.count}>
-            {progress.total === 0 ? fr.day.nothingPlanned : fr.day.progress(progress.done, progress.total)}
-          </span>
-        </div>
-        <ProgressBar percent={progress.percent} label={fr.day.progressLabel} />
-        {isAllDone && nowMinutes !== null && <span className={styles.allDone}>{fr.day.allDone}</span>}
+      <div className={styles.hero}>
+        {progress.total === 0 ? (
+          <span className={styles.empty}>{fr.day.nothingPlanned}</span>
+        ) : (
+          <>
+            <div className={styles.headline}>
+              <span className={styles.percent}>{progress.percent} %</span>
+              <span className={styles.percentLabel}>{fr.day.accomplished}</span>
+            </div>
+            <ProgressBar percent={progress.percent} label={fr.day.progressLabel} />
+            <dl className={styles.stats}>
+              <Stat label={fr.day.doneLabel} value={String(progress.done)} />
+              <Stat label={fr.day.remainingLabel} value={String(progress.total - progress.done)} />
+              {time.plannedMinutes > 0 && (
+                <Stat
+                  label={fr.day.timeLabel}
+                  value={fr.day.timeOf(formatDuration(time.realizedMinutes), formatDuration(time.plannedMinutes))}
+                />
+              )}
+            </dl>
+            {isAllDone && nowMinutes !== null && <span className={styles.allDone}>{fr.day.allDone}</span>}
+          </>
+        )}
       </div>
       {next && nowMinutes !== null && <NextUp todo={next} nowMinutes={nowMinutes} categories={categories} />}
     </section>

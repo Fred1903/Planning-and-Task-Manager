@@ -50,7 +50,6 @@ export function GoalManager() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>{fr.goals.title}</h2>
       {goals.length === 0 && <p className={styles.empty}>{fr.goals.empty}</p>}
       <ul className={styles.list}>
         {goals.map((goal) => (
