@@ -38,6 +38,12 @@ Every device keeps its own copy of the data and works offline (even when the PC 
 Changes sync every 30 seconds, when the network comes back and when the app is reopened.
 Conflicts: the most recent change wins.
 
+## Google Calendar (read-only)
+
+In Google Calendar (computer): Settings → your calendar → copy the **secret address in iCal format**,
+then paste it in the app: Settings → Google Agenda. The address is stored by the server only
+(`server/data`), never synced to devices. Events refresh every 15 minutes.
+
 ## Develop
 
 ```bash

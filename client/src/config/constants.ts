@@ -15,6 +15,7 @@ export const WIDE_TABS: readonly TabId[] = ['day', 'week', 'month', 'year'];
 export const SETTING_KEYS = {
   theme: 'theme',
   prayers: 'prayers',
+  planner: 'planner',
 } as const;
 
 export const META_KEYS = {

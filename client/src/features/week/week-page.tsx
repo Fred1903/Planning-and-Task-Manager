@@ -25,6 +25,7 @@ import { PeriodProgress } from '../calendar/period-progress';
 import { TodoDialog } from '../calendar/todo-dialog';
 import { UnplannedPanel } from '../calendar/unplanned-panel';
 import { GoalProgressList } from '../goals/goal-progress-list';
+import { SuggestionPanel } from '../planner/suggestion-panel';
 import { WeekReview } from '../review/week-review';
 import { WeekAgenda } from './week-agenda';
 import { WeekGrid } from './week-grid';
@@ -42,7 +43,8 @@ export function WeekPage() {
   const events = useCalendarEventSlots(range);
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [showReview, setShowReview] = useState(false);
+  const [mode, setMode] = useState<'calendar' | 'review' | 'plan'>('calendar');
+  const [appliedCount, setAppliedCount] = useState(0);
 
   if (instances === undefined || categories === undefined) {
     return null;
@@ -66,14 +68,27 @@ export function WeekPage() {
         onNext={() => navigation.setDate(addDaysToLocalDate(anchor, DAYS_PER_WEEK))}
         current={isCurrentWeek ? undefined : { label: fr.calendar.week.current, onClick: () => navigation.setDate(null) }}
       />
-      {showReview ? (
+      {mode === 'plan' && (
+        <SuggestionPanel
+          anchor={anchor}
+          today={today}
+          nowMinutes={minutesSinceMidnight(now)}
+          categories={categories}
+          onDone={(count) => {
+            setAppliedCount(count);
+            setMode('calendar');
+          }}
+        />
+      )}
+      {mode === 'review' && (
         <WeekReview
           week={range}
           today={today}
-          onClose={() => setShowReview(false)}
+          onClose={() => setMode('calendar')}
           onOpenWeek={(weekStart) => navigation.setDate(weekStart)}
         />
-      ) : (
+      )}
+      {mode === 'calendar' && (
         <>
           <div className={styles.summary}>
             <PeriodProgress
@@ -85,14 +100,20 @@ export function WeekPage() {
             {prayerCount.total > 0 && (
               <span className={styles.prayers}>{fr.prayers.weekCount(prayerCount.done, prayerCount.total)}</span>
             )}
-            <Button variant="primary" onClick={() => setShowReview(true)}>
-              {fr.review.open}
-            </Button>
+            <div className={styles.actions}>
+              <Button variant="secondary" onClick={() => setMode('plan')}>
+                {fr.planner.open}
+              </Button>
+              <Button variant="primary" onClick={() => setMode('review')}>
+                {fr.review.open}
+              </Button>
+            </div>
           </div>
+          {appliedCount > 0 && <p className={styles.applied} role="status">{fr.planner.applied(appliedCount)}</p>}
           <GoalProgressList period="week" range={range} instances={weekTodos} categories={categories} />
         </>
       )}
-      {showReview ? null : isDesktop ? (
+      {mode !== 'calendar' ? null : isDesktop ? (
         <div className={styles.desktop}>
           <WeekGrid {...calendarProps} nowMinutes={minutesSinceMidnight(now)} />
           <UnplannedPanel categories={categories} />

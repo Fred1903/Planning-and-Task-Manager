@@ -114,6 +114,15 @@ export {
   prayerCompletionId,
   PRAYERS_PER_DAY,
 } from './prayer/prayer-settings';
+export type {
+  PlannerSettings,
+  ScheduleProposal,
+  ScheduleSuggestion,
+  SuggestionSource,
+  UnplacedItem,
+} from './types/planner';
+export { DEFAULT_PLANNER_SETTINGS, isValidPlannerSettings, parsePlannerSettings } from './planner/planner-settings';
+export { proposeSchedule, type PlannerInput } from './planner/schedule-planner';
 export { computeGoalProgress, toPercent } from './goals/goal-progress';
 export { validateGoalInput } from './goals/goal-validation';
 export { belongsToCategory, dayOf, plannedMinutesOf, realizedMinutesOf } from './goals/time-accounting';
