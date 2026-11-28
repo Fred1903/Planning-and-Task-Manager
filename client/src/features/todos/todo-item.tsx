@@ -1,17 +1,23 @@
 import { useState } from 'react';
-import type { Category, Todo } from '@todoapp/shared';
+import type { Category, EditScope, TodoInstance } from '@todoapp/shared';
 import { Button } from '../../components/button';
 import { Confirmation } from '../../components/confirmation';
+import { ScopeChoice } from '../../components/scope-choice';
 import { useTodoActions } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
 import { TodoEditor } from './todo-editor';
 import { TodoMeta } from './todo-meta';
 import styles from './todo-item.module.css';
 
-type ItemMode = 'view' | 'edit' | 'confirmDelete';
+type ItemMode =
+  | { kind: 'view' }
+  | { kind: 'chooseEditScope' }
+  | { kind: 'edit'; scope: EditScope }
+  | { kind: 'chooseDeleteScope' }
+  | { kind: 'confirmDelete' };
 
 interface TodoItemProps {
-  todo: Todo;
+  instance: TodoInstance;
   categories: readonly Category[];
   today: string;
   /** Context-specific action shown first, e.g. "move to today". */
@@ -20,57 +26,74 @@ interface TodoItemProps {
   inDayView?: boolean;
 }
 
-export function TodoItem({ todo, categories, today, extraAction, inDayView = false }: TodoItemProps) {
-  const [mode, setMode] = useState<ItemMode>('view');
-  const { setTodoCompleted, unscheduleTodo, removeTodo } = useTodoActions();
-  const isDone = todo.completedAt !== null;
-  const backToView = () => setMode('view');
+export function TodoItem({ instance, categories, today, extraAction, inDayView = false }: TodoItemProps) {
+  const [mode, setMode] = useState<ItemMode>({ kind: 'view' });
+  const { setInstanceCompleted, unscheduleTodo, removeInstance } = useTodoActions();
+  const isOccurrence = instance.occurrenceDate !== null;
+  const isSeries = instance.recurrence !== null && !isOccurrence;
+  const isDone = instance.completedAt !== null;
+  const backToView = () => setMode({ kind: 'view' });
 
-  if (mode === 'edit') {
+  if (mode.kind === 'edit') {
     return (
       <div className={styles.item}>
-        <TodoEditor todo={todo} onDone={backToView} />
+        <TodoEditor instance={instance} scope={mode.scope} onDone={backToView} />
       </div>
     );
   }
 
   return (
-    <div className={styles.item} data-priority={todo.priority} data-done={isDone}>
+    <div className={styles.item} data-priority={instance.priority} data-done={isDone}>
       <div className={styles.main}>
-        <input
-          type="checkbox"
-          className={styles.checkbox}
-          checked={isDone}
-          aria-label={isDone ? fr.todos.markOpen(todo.title) : fr.todos.markDone(todo.title)}
-          onChange={(event) => void setTodoCompleted(todo.id, event.target.checked)}
-        />
+        {!isSeries && (
+          <input
+            type="checkbox"
+            className={styles.checkbox}
+            checked={isDone}
+            aria-label={isDone ? fr.todos.markOpen(instance.title) : fr.todos.markDone(instance.title)}
+            onChange={(event) => void setInstanceCompleted(instance, event.target.checked)}
+          />
+        )}
         <div className={styles.content}>
-          <span className={styles.title}>{todo.title}</span>
-          <TodoMeta todo={todo} categories={categories} today={today} timeOnly={inDayView} />
+          <span className={styles.title}>{instance.title}</span>
+          <TodoMeta todo={instance} categories={categories} today={today} timeOnly={inDayView} />
         </div>
       </div>
-      {mode === 'confirmDelete' ? (
+      {mode.kind === 'chooseEditScope' && (
+        <ScopeChoice action="edit" onChoose={(scope) => setMode({ kind: 'edit', scope })} onCancel={backToView} />
+      )}
+      {mode.kind === 'chooseDeleteScope' && (
+        <ScopeChoice action="delete" onChoose={(scope) => void removeInstance(instance, scope)} onCancel={backToView} />
+      )}
+      {mode.kind === 'confirmDelete' && (
         <Confirmation
-          message={fr.todos.deleteQuestion(todo.title)}
-          actions={[{ label: fr.actions.confirmDelete, onClick: () => void removeTodo(todo.id) }]}
+          message={isSeries ? fr.recurrence.deleteSeriesQuestion(instance.title) : fr.todos.deleteQuestion(instance.title)}
+          actions={[{ label: fr.actions.confirmDelete, onClick: () => void removeInstance(instance, 'following') }]}
           onCancel={backToView}
         />
-      ) : (
+      )}
+      {mode.kind === 'view' && (
         <div className={styles.actions}>
           {extraAction && (
             <Button variant="secondary" onClick={extraAction.onClick}>
               {extraAction.label}
             </Button>
           )}
-          {todo.scheduledDate !== null && (
-            <Button variant="ghost" onClick={() => void unscheduleTodo(todo.id)}>
+          {instance.scheduledDate !== null && instance.recurrence === null && (
+            <Button variant="ghost" onClick={() => void unscheduleTodo(instance.id)}>
               {fr.todos.unschedule}
             </Button>
           )}
-          <Button variant="ghost" onClick={() => setMode('edit')}>
+          <Button
+            variant="ghost"
+            onClick={() => setMode(isOccurrence ? { kind: 'chooseEditScope' } : { kind: 'edit', scope: 'following' })}
+          >
             {fr.actions.edit}
           </Button>
-          <Button variant="ghost" onClick={() => setMode('confirmDelete')}>
+          <Button
+            variant="ghost"
+            onClick={() => setMode(isOccurrence ? { kind: 'chooseDeleteScope' } : { kind: 'confirmDelete' })}
+          >
             {fr.actions.delete}
           </Button>
         </div>

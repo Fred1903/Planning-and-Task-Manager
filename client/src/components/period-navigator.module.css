@@ -5,7 +5,7 @@
   gap: var(--space-1);
 }
 
-.navigator > button:not(.today) {
+.arrow {
   flex: none;
   font-size: var(--font-size-xl);
   line-height: 1;
@@ -22,7 +22,7 @@
   text-overflow: ellipsis;
 }
 
-.today {
+.current {
   flex-basis: 100%;
 }
 
@@ -33,7 +33,7 @@
     text-align: left;
   }
 
-  .today {
+  .current {
     flex-basis: auto;
     margin-left: auto;
   }

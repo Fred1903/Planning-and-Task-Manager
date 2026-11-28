@@ -1,0 +1,39 @@
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Aligned with the time grid: label column on the left, padding on the right. */
+.headers {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--timeline-label-width);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.headerCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: calc(2 * var(--touch-target));
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.headerCell[data-over='true'] {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+
+.untimed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

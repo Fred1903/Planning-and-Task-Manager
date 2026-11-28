@@ -24,3 +24,7 @@ export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 /** Length of a timed to-do's slot when it has no estimated duration. */
 export const DEFAULT_SLOT_MINUTES = 30;
+
+export const RECURRENCE_MAX_INTERVAL = 99;
+
+export const DAYS_PER_WEEK = 7;

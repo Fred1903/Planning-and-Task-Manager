@@ -1,6 +1,13 @@
-import { validateTodoInput, type Todo, type TodoInput, type TodoResult } from '@todoapp/shared';
+import {
+  addDaysToLocalDate,
+  toTodoInput,
+  validateTodoInput,
+  type Todo,
+  type TodoInput,
+  type TodoResult,
+} from '@todoapp/shared';
 import { categoryRepository } from '../db/category-repository';
-import { inCategoriesAndTodosTransaction } from '../db/database';
+import { inDataTransaction } from '../db/database';
 import { todoRepository } from '../db/todo-repository';
 import { newSyncFields, nowIso } from './record-factory';
 
@@ -17,13 +24,18 @@ async function updateExisting(id: string, change: (todo: Todo) => Todo): Promise
   return { ok: true };
 }
 
+/** Operations on whole to-dos: one-off to-dos, or recurring series as a whole. */
 export const todoService = {
   listAll(): Promise<Todo[]> {
     return todoRepository.getAll();
   },
 
+  getById(id: string): Promise<Todo | undefined> {
+    return todoRepository.getById(id);
+  },
+
   create(input: TodoInput): Promise<TodoResult> {
-    return inCategoriesAndTodosTransaction(async () => {
+    return inDataTransaction(async () => {
       const normalized = normalize(input);
       const errors = validateTodoInput(normalized, await categoryRepository.getAll());
       if (errors.length > 0) {
@@ -35,7 +47,7 @@ export const todoService = {
   },
 
   update(id: string, input: TodoInput): Promise<TodoResult> {
-    return inCategoriesAndTodosTransaction(async () => {
+    return inDataTransaction(async () => {
       const normalized = normalize(input);
       const errors = validateTodoInput(normalized, await categoryRepository.getAll());
       if (errors.length > 0) {
@@ -54,9 +66,24 @@ export const todoService = {
     return updateExisting(id, (todo) => ({ ...todo, scheduledDate: null, scheduledStart: null }));
   },
 
-  /** Moves the to-do to another day, keeping its time slot. */
-  reschedule(id: string, day: string): Promise<TodoResult> {
-    return updateExisting(id, (todo) => ({ ...todo, scheduledDate: day }));
+  /** Plans the to-do on a day. `start` undefined keeps its current time slot. */
+  schedule(id: string, day: string, start?: string | null): Promise<TodoResult> {
+    return inDataTransaction(async () => {
+      const current = await todoRepository.getById(id);
+      if (current === undefined || current.deletedAt !== null) {
+        return { ok: false, errors: ['todoNotFound'] };
+      }
+      const scheduledStart = start === undefined ? current.scheduledStart : start;
+      return todoService.update(id, { ...toTodoInput(current), scheduledDate: day, scheduledStart });
+    });
+  },
+
+  /** Ends a recurring series on the day before `date`. */
+  endSeriesBefore(id: string, date: string): Promise<TodoResult> {
+    return updateExisting(id, (todo) => ({
+      ...todo,
+      recurrence: todo.recurrence && { ...todo.recurrence, until: addDaysToLocalDate(date, -1) },
+    }));
   },
 
   remove(id: string): Promise<TodoResult> {

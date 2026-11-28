@@ -1,18 +1,37 @@
-import { isTodoOverdue, type Category, type Todo } from '@todoapp/shared';
+import { isTodoOverdue, type Category, type TodoInstance } from '@todoapp/shared';
 import { CategoryBadge } from '../../components/category-badge';
 import { fr } from '../../i18n/fr';
 import { formatDuration, formatShortDate } from '../../i18n/format';
 import styles from './todo-meta.module.css';
 
 interface TodoMetaProps {
-  todo: Todo;
+  todo: TodoInstance;
   categories: readonly Category[];
   today: string;
   /** In a single-day view the planned day is implied: only the start time is shown. */
   timeOnly: boolean;
 }
 
-/** Category, priority, due date, planned day and estimate of a to-do, as small chips. */
+function ScheduleChip({ todo, timeOnly }: Pick<TodoMetaProps, 'todo' | 'timeOnly'>) {
+  if (todo.recurrence !== null && todo.occurrenceDate === null && todo.scheduledDate !== null) {
+    const time = todo.scheduledStart === null ? '' : ` · ${todo.scheduledStart}`;
+    return <span className={styles.chip}>🔁 {fr.recurrence.describe(todo.recurrence, todo.scheduledDate)}{time}</span>;
+  }
+  const repeat = todo.recurrence !== null ? '🔁 ' : '';
+  if (timeOnly) {
+    return todo.scheduledStart === null && !repeat ? null : (
+      <span className={styles.chip}>{`${repeat}${todo.scheduledStart ?? ''}`.trim()}</span>
+    );
+  }
+  return todo.scheduledDate === null ? null : (
+    <span className={styles.chip}>
+      {repeat}
+      {fr.todos.scheduled(formatShortDate(todo.scheduledDate), todo.scheduledStart)}
+    </span>
+  );
+}
+
+/** Category, priority, due date, schedule or repetition, and estimate of a to-do, as small chips. */
 export function TodoMeta({ todo, categories, today, timeOnly }: TodoMetaProps) {
   const overdue = isTodoOverdue(todo, today);
 
@@ -29,13 +48,7 @@ export function TodoMeta({ todo, categories, today, timeOnly }: TodoMetaProps) {
             : fr.todos.due(formatShortDate(todo.dueDate))}
         </span>
       )}
-      {timeOnly
-        ? todo.scheduledStart !== null && <span className={styles.chip}>{todo.scheduledStart}</span>
-        : todo.scheduledDate !== null && (
-            <span className={styles.chip}>
-              {fr.todos.scheduled(formatShortDate(todo.scheduledDate), todo.scheduledStart)}
-            </span>
-          )}
+      <ScheduleChip todo={todo} timeOnly={timeOnly} />
       {todo.estimatedMinutes !== null && (
         <span className={styles.chip}>{formatDuration(todo.estimatedMinutes)}</span>
       )}

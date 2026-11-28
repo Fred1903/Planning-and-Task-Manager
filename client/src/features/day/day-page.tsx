@@ -1,50 +1,58 @@
 import { useState } from 'react';
 import {
+  addDaysToLocalDate,
   getOverdueTodos,
   getTodosForDay,
   minutesSinceMidnight,
   toLocalDate,
 } from '@todoapp/shared';
+import { PeriodNavigator } from '../../components/period-navigator';
 import { useCategories } from '../../hooks/use-categories';
 import { useNow } from '../../hooks/use-clock';
-import { useTodos } from '../../hooks/use-todos';
+import { useTodoInstances, useTodos } from '../../hooks/use-todos';
+import { fr } from '../../i18n/fr';
+import { formatLongDate } from '../../i18n/format';
+import { useNavigation } from '../../navigation/navigation';
+import { TodoDialog } from '../calendar/todo-dialog';
 import { QuickAdd } from '../todos/quick-add';
 import { DayChecklist } from './day-checklist';
-import { DayNavigator } from './day-navigator';
 import { DaySummary } from './day-summary';
 import { DayTimeline } from './day-timeline';
 import { OverdueList } from './overdue-list';
-import { TodoDialog } from './todo-dialog';
 import styles from './day-page.module.css';
 
 export function DayPage() {
   const now = useNow();
   const today = toLocalDate(now);
-  /** null = follow today, also after midnight. */
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const navigation = useNavigation();
+  const day = navigation.date ?? today;
+  const [editingKey, setEditingKey] = useState<string | null>(null);
   const todos = useTodos();
+  const instances = useTodoInstances({ start: day, end: day });
   const categories = useCategories();
 
-  if (todos === undefined || categories === undefined) {
+  if (todos === undefined || instances === undefined || categories === undefined) {
     return null;
   }
 
-  const day = selectedDay ?? today;
   const isToday = day === today;
-  const nowMinutes = isToday ? minutesSinceMidnight(now) : null;
-  const dayTodos = getTodosForDay(todos, day);
+  const nowMinutes = minutesSinceMidnight(now);
+  const dayTodos = getTodosForDay(instances, day);
   const overdueTodos = isToday ? getOverdueTodos(todos, today) : [];
-  const editingTodo = todos.find((todo) => todo.id === editingId && todo.deletedAt === null);
+  const editingInstance = dayTodos.find((instance) => instance.key === editingKey);
+  const goToDay = (newDay: string) => navigation.setDate(newDay === today ? null : newDay);
 
   return (
     <div className={styles.page}>
-      <DayNavigator
-        day={day}
-        today={today}
-        onChange={(newDay) => setSelectedDay(newDay === today ? null : newDay)}
+      <PeriodNavigator
+        title={formatLongDate(day)}
+        previousLabel={fr.day.previousDay}
+        nextLabel={fr.day.nextDay}
+        onPrevious={() => goToDay(addDaysToLocalDate(day, -1))}
+        onNext={() => goToDay(addDaysToLocalDate(day, 1))}
+        current={isToday ? undefined : { label: fr.day.backToToday, onClick: () => goToDay(today) }}
       />
-      <DaySummary dayTodos={dayTodos} nowMinutes={nowMinutes} categories={categories} />
+      <DaySummary dayTodos={dayTodos} nowMinutes={isToday ? nowMinutes : null} categories={categories} />
       <QuickAdd defaultCategoryId={null} scheduledDate={day} />
       {overdueTodos.length > 0 && (
         <OverdueList todos={overdueTodos} categories={categories} today={today} />
@@ -52,13 +60,15 @@ export function DayPage() {
       <div className={styles.columns}>
         <DayChecklist dayTodos={dayTodos} categories={categories} today={today} />
         <DayTimeline
+          day={day}
           dayTodos={dayTodos}
           categories={categories}
+          today={today}
           nowMinutes={nowMinutes}
-          onSelect={setEditingId}
+          onSelect={setEditingKey}
         />
       </div>
-      {editingTodo && <TodoDialog todo={editingTodo} onClose={() => setEditingId(null)} />}
+      {editingInstance && <TodoDialog instance={editingInstance} onClose={() => setEditingKey(null)} />}
     </div>
   );
 }

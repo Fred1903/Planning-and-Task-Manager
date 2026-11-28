@@ -8,6 +8,7 @@ import {
   type Todo,
 } from '@todoapp/shared';
 import { CategoryBadge } from '../../components/category-badge';
+import { ProgressBar } from '../../components/progress-bar';
 import { fr } from '../../i18n/fr';
 import styles from './day-summary.module.css';
 
@@ -45,15 +46,7 @@ export function DaySummary({ dayTodos, nowMinutes, categories }: DaySummaryProps
             {progress.total === 0 ? fr.day.nothingPlanned : fr.day.progress(progress.done, progress.total)}
           </span>
         </div>
-        <div
-          className={styles.bar}
-          role="progressbar"
-          aria-label={fr.day.progressLabel}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress.percent}
-          style={{ '--percent': `${progress.percent}%` }}
-        />
+        <ProgressBar percent={progress.percent} label={fr.day.progressLabel} />
         {isAllDone && nowMinutes !== null && <span className={styles.allDone}>{fr.day.allDone}</span>}
       </div>
       {next && nowMinutes !== null && <NextUp todo={next} nowMinutes={nowMinutes} categories={categories} />}

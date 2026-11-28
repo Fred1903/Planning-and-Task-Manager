@@ -33,14 +33,6 @@
   font-size: var(--font-size-sm);
 }
 
-.bar {
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background: linear-gradient(var(--color-primary), var(--color-primary)) no-repeat left / var(--percent) 100%,
-    var(--color-surface-muted);
-  transition: background-size var(--transition-fast);
-}
-
 .next {
   border-left: 4px solid var(--color-primary);
 }

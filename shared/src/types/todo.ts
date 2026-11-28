@@ -1,3 +1,4 @@
+import type { RecurrenceRule } from './recurrence';
 import type { SyncRecord } from './sync-record';
 
 export type TodoPriority = 'mandatory' | 'important' | 'optional';
@@ -19,6 +20,9 @@ export interface Todo extends SyncRecord {
   scheduledStart: string | null;
   /** Estimated duration, also the length of the time slot. */
   estimatedMinutes: number | null;
+  /** Repetition starting on scheduledDate. null = one-off. */
+  recurrence: RecurrenceRule | null;
+  /** Completion of a one-off to-do. Occurrences of recurring ones are tracked in TodoOccurrence. */
   completedAt: string | null;
 }
 
@@ -31,6 +35,7 @@ export type TodoInput = Pick<
   | 'scheduledDate'
   | 'scheduledStart'
   | 'estimatedMinutes'
+  | 'recurrence'
 >;
 
 export type TodoValidationError =
@@ -42,6 +47,8 @@ export type TodoValidationError =
   | 'startTimeWithoutDate'
   | 'endsAfterMidnight'
   | 'invalidEstimate'
+  | 'recurrenceWithoutDate'
+  | 'invalidRecurrence'
   | 'categoryNotFound';
 
 export type TodoError = TodoValidationError | 'todoNotFound';

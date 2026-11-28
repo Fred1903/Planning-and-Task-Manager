@@ -1,0 +1,163 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.weekday {
+  padding: var(--space-2) var(--space-1);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 4.5rem;
+  padding: var(--space-1);
+  background: var(--color-surface);
+}
+
+.cell[data-in-month='false'] {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.cell[data-over='true'] {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+
+.dayNumber {
+  align-self: flex-start;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.dayNumber:hover {
+  background: var(--color-surface-muted);
+}
+
+.cell[data-today='true'] .dayNumber {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mobile: each to-do is a dot in its category color. */
+.item {
+  --item-color: var(--category-color, var(--color-primary));
+  width: var(--space-2);
+  height: var(--space-2);
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--item-color);
+  cursor: pointer;
+}
+
+.item[data-done='true'] {
+  opacity: 0.4;
+}
+
+.item[data-dragging='true'] {
+  opacity: 0.2;
+}
+
+.itemTime,
+.itemTitle,
+.deadlineTitle {
+  display: none;
+}
+
+.deadline {
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+
+.more {
+  align-self: flex-start;
+  padding: 0 var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .cell {
+    min-height: 7rem;
+  }
+
+  .items {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .item {
+    display: flex;
+    gap: var(--space-1);
+    width: 100%;
+    height: auto;
+    padding: 1px var(--space-1);
+    border-left: 3px solid var(--item-color);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--item-color) 14%, var(--color-surface));
+    font-size: var(--font-size-xs);
+    text-align: left;
+  }
+
+  .item[data-priority='mandatory'] {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .item[data-done='true'] .itemTitle {
+    text-decoration: line-through;
+  }
+
+  .itemTime {
+    display: inline;
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  .itemTitle,
+  .deadlineTitle {
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .deadline {
+    display: flex;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+}

@@ -18,6 +18,7 @@ const valid: TodoInput = {
   scheduledDate: null,
   scheduledStart: null,
   estimatedMinutes: 45,
+  recurrence: null,
 };
 
 describe('validateTodoInput', () => {
@@ -55,6 +56,20 @@ describe('validateTodoInput', () => {
     expect(
       validateTodoInput({ ...timed, scheduledStart: '23:30', estimatedMinutes: null }, categories),
     ).toEqual([]);
+  });
+
+  it('validates recurrence rules', () => {
+    const weekly = { frequency: 'weekly', interval: 1, weekdays: [2, 4], until: null } as const;
+    const planned = { ...valid, scheduledDate: '2026-03-10', recurrence: { ...weekly, weekdays: [...weekly.weekdays] } };
+    expect(validateTodoInput(planned, categories)).toEqual([]);
+    expect(validateTodoInput({ ...planned, scheduledDate: null }, categories)).toEqual(['recurrenceWithoutDate']);
+    for (const recurrence of [
+      { ...planned.recurrence, interval: 0 },
+      { ...planned.recurrence, until: '2026-03-01' },
+      { ...planned.recurrence, frequency: 'daily' as const },
+    ]) {
+      expect(validateTodoInput({ ...planned, recurrence }, categories)).toEqual(['invalidRecurrence']);
+    }
   });
 
   it('rejects non-positive, fractional or too large estimates', () => {

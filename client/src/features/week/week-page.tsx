@@ -1,0 +1,77 @@
+import { useState } from 'react';
+import {
+  addDaysToLocalDate,
+  compareDayTodos,
+  DAYS_PER_WEEK,
+  eachDay,
+  getTodosForDay,
+  minutesSinceMidnight,
+  toLocalDate,
+  weekRange,
+} from '@todoapp/shared';
+import { PeriodNavigator } from '../../components/period-navigator';
+import { DESKTOP_MEDIA_QUERY } from '../../config/constants';
+import { useCategories } from '../../hooks/use-categories';
+import { useNow } from '../../hooks/use-clock';
+import { useMediaQuery } from '../../hooks/use-media-query';
+import { useTodoInstances } from '../../hooks/use-todos';
+import { fr } from '../../i18n/fr';
+import { formatWeekTitle } from '../../i18n/format';
+import { useNavigation } from '../../navigation/navigation';
+import { PeriodProgress } from '../calendar/period-progress';
+import { TodoDialog } from '../calendar/todo-dialog';
+import { UnplannedPanel } from '../calendar/unplanned-panel';
+import { WeekAgenda } from './week-agenda';
+import { WeekGrid } from './week-grid';
+import styles from './week-page.module.css';
+
+export function WeekPage() {
+  const now = useNow();
+  const today = toLocalDate(now);
+  const navigation = useNavigation();
+  const anchor = navigation.date ?? today;
+  const range = weekRange(anchor);
+  const instances = useTodoInstances(range);
+  const categories = useCategories();
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+
+  if (instances === undefined || categories === undefined) {
+    return null;
+  }
+
+  const days = eachDay(range).map((day) => ({ day, todos: getTodosForDay(instances, day).sort(compareDayTodos) }));
+  const weekTodos = days.flatMap((day) => day.todos);
+  const isCurrentWeek = today >= range.start && today <= range.end;
+  const editingInstance = weekTodos.find((instance) => instance.key === editingKey);
+  const openDay = (day: string) => navigation.goTo('day', day === today ? null : day);
+  const calendarProps = { days, categories, today, onSelect: setEditingKey, onOpenDay: openDay };
+
+  return (
+    <div className={styles.page}>
+      <PeriodNavigator
+        title={formatWeekTitle(range)}
+        previousLabel={fr.calendar.week.previous}
+        nextLabel={fr.calendar.week.next}
+        onPrevious={() => navigation.setDate(addDaysToLocalDate(anchor, -DAYS_PER_WEEK))}
+        onNext={() => navigation.setDate(addDaysToLocalDate(anchor, DAYS_PER_WEEK))}
+        current={isCurrentWeek ? undefined : { label: fr.calendar.week.current, onClick: () => navigation.setDate(null) }}
+      />
+      <PeriodProgress
+        todos={weekTodos}
+        describe={fr.calendar.week.progress}
+        emptyText={fr.calendar.week.nothingPlanned}
+        label={fr.calendar.week.progressLabel}
+      />
+      {isDesktop ? (
+        <div className={styles.desktop}>
+          <WeekGrid {...calendarProps} nowMinutes={minutesSinceMidnight(now)} />
+          <UnplannedPanel categories={categories} />
+        </div>
+      ) : (
+        <WeekAgenda {...calendarProps} />
+      )}
+      {editingInstance && <TodoDialog instance={editingInstance} onClose={() => setEditingKey(null)} />}
+    </div>
+  );
+}

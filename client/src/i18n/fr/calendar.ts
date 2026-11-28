@@ -1,0 +1,36 @@
+export const calendar = {
+  week: {
+    previous: 'Semaine précédente',
+    next: 'Semaine suivante',
+    current: 'Cette semaine',
+    progress: (done: number, total: number) => `${done} / ${total} terminé${done > 1 ? 's' : ''} cette semaine`,
+    progressLabel: 'Progression de la semaine',
+    nothingPlanned: 'Rien de prévu cette semaine.',
+    emptyDay: 'Rien de prévu',
+    openDay: (label: string) => `Ouvrir la journée du ${label}`,
+  },
+  month: {
+    previous: 'Mois précédent',
+    next: 'Mois suivant',
+    current: 'Ce mois-ci',
+    more: (count: number) => `+${count}`,
+    deadline: (title: string) => `Échéance : ${title}`,
+    progress: (done: number, total: number) => `${done} / ${total} terminé${done > 1 ? 's' : ''} ce mois-ci`,
+    progressLabel: 'Progression du mois',
+    nothingPlanned: 'Rien de prévu ce mois-ci.',
+  },
+  year: {
+    previous: 'Année précédente',
+    next: 'Année suivante',
+    current: 'Cette année',
+    plannedTime: 'Temps planifié',
+    noPlannedTime: 'Aucun temps planifié',
+    legend: 'Jours avec une échéance ou une obligation fixe',
+  },
+  unplanned: {
+    title: 'En vrac',
+    hint: 'Glisse une tâche sur le planning pour la programmer.',
+    empty: 'Aucune tâche en vrac.',
+  },
+  completion: (done: number, total: number) => `${done}/${total}`,
+} as const;

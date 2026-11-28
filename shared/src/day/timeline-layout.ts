@@ -3,8 +3,8 @@ import { timeToMinutes } from '../dates/time-of-day';
 import type { Todo } from '../types/todo';
 import { getSlotMinutes } from './day-plan';
 
-export interface TimelineBlock {
-  todo: Todo;
+export interface TimelineBlock<T extends Todo = Todo> {
+  todo: T;
   startMinutes: number;
   endMinutes: number;
   /** Column of the block among overlapping blocks (0-based). */
@@ -22,9 +22,9 @@ export interface TimelineRange {
  * Places timed to-dos on the timeline. Overlapping blocks share the width side by side:
  * each cluster of transitively overlapping blocks gets as many lanes as it needs.
  */
-export function layoutTimeline(dayTodos: readonly Todo[]): TimelineBlock[] {
+export function layoutTimeline<T extends Todo>(dayTodos: readonly T[]): TimelineBlock<T>[] {
   const blocks = dayTodos
-    .flatMap((todo) => {
+    .flatMap((todo): TimelineBlock<T>[] => {
       if (todo.scheduledStart === null) return [];
       const startMinutes = timeToMinutes(todo.scheduledStart);
       const endMinutes = Math.min(startMinutes + getSlotMinutes(todo), MINUTES_PER_DAY);
@@ -32,7 +32,7 @@ export function layoutTimeline(dayTodos: readonly Todo[]): TimelineBlock[] {
     })
     .sort((a, b) => a.startMinutes - b.startMinutes || b.endMinutes - a.endMinutes);
 
-  let cluster: TimelineBlock[] = [];
+  let cluster: TimelineBlock<T>[] = [];
   let laneEnds: number[] = [];
   let clusterEnd = -1;
 
@@ -57,7 +57,7 @@ export function layoutTimeline(dayTodos: readonly Todo[]): TimelineBlock[] {
 
 /** The default visible range, widened to whole hours so every block fits. */
 export function getTimelineRange(
-  blocks: readonly TimelineBlock[],
+  blocks: readonly TimelineBlock<Todo>[],
   defaultRange: TimelineRange,
 ): TimelineRange {
   const starts = blocks.map((block) => Math.floor(block.startMinutes / MINUTES_PER_HOUR));

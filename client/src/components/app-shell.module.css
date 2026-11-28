@@ -36,11 +36,13 @@
 
 .tab {
   flex: 1;
+  min-width: 0;
   min-height: calc(var(--touch-target) + var(--space-3));
+  padding: 0 2px;
   border: none;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
@@ -79,6 +81,7 @@
     flex: none;
     min-height: var(--touch-target);
     padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
     border-radius: var(--radius-full);
   }
 

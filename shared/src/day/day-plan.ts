@@ -10,9 +10,9 @@ export interface DayProgress {
   percent: number;
 }
 
-export interface PriorityGroup {
+export interface PriorityGroup<T extends Todo = Todo> {
   priority: TodoPriority;
-  todos: Todo[];
+  todos: T[];
 }
 
 export function getSlotMinutes(todo: Todo): number {
@@ -23,7 +23,7 @@ const isActive = (todo: Todo) => todo.deletedAt === null;
 const isOpen = (todo: Todo) => todo.completedAt === null;
 
 /** To-dos planned on the day, plus unplanned ones due that day. */
-export function getTodosForDay(todos: readonly Todo[], day: string): Todo[] {
+export function getTodosForDay<T extends Todo>(todos: readonly T[], day: string): T[] {
   return todos.filter(
     (todo) =>
       isActive(todo) &&
@@ -31,13 +31,17 @@ export function getTodosForDay(todos: readonly Todo[], day: string): Todo[] {
   );
 }
 
-/** Open to-dos left behind: planned on a past day, or unplanned with a past due date. */
-export function getOverdueTodos(todos: readonly Todo[], today: string): Todo[] {
+/**
+ * Open one-off to-dos left behind: planned on a past day, or unplanned with a past due date.
+ * Missed occurrences of recurring to-dos are not listed: the series comes back anyway.
+ */
+export function getOverdueTodos<T extends Todo>(todos: readonly T[], today: string): T[] {
   return todos
     .filter(
       (todo) =>
         isActive(todo) &&
         isOpen(todo) &&
+        todo.recurrence === null &&
         (todo.scheduledDate !== null
           ? todo.scheduledDate < today
           : todo.dueDate !== null && todo.dueDate < today),
@@ -61,7 +65,7 @@ export function compareDayTodos(a: Todo, b: Todo): number {
   return compareTodos(a, b);
 }
 
-export function groupDayTodosByPriority(dayTodos: readonly Todo[]): PriorityGroup[] {
+export function groupDayTodosByPriority<T extends Todo>(dayTodos: readonly T[]): PriorityGroup<T>[] {
   return TODO_PRIORITIES.map((priority) => ({
     priority,
     todos: dayTodos.filter((todo) => todo.priority === priority).sort(compareDayTodos),
@@ -69,7 +73,7 @@ export function groupDayTodosByPriority(dayTodos: readonly Todo[]): PriorityGrou
 }
 
 /** The open timed to-do in progress or starting next, from the given minute of the day. */
-export function getNextTimedTodo(dayTodos: readonly Todo[], nowMinutes: number): Todo | null {
+export function getNextTimedTodo<T extends Todo>(dayTodos: readonly T[], nowMinutes: number): T | null {
   const upcoming = dayTodos
     .filter(
       (todo) =>

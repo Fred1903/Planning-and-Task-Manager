@@ -1,4 +1,4 @@
-import type { Category, Todo } from '@todoapp/shared';
+import { toSeriesInstance, type Category, type Todo } from '@todoapp/shared';
 import { useTodoActions } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
 import { TodoItem } from '../todos/todo-item';
@@ -10,9 +10,9 @@ interface OverdueListProps {
   today: string;
 }
 
-/** Unfinished to-dos from previous days. Never moved automatically: the user decides. */
+/** Unfinished one-off to-dos from previous days. Never moved automatically: the user decides. */
 export function OverdueList({ todos, categories, today }: OverdueListProps) {
-  const { rescheduleTodo } = useTodoActions();
+  const { scheduleTodo } = useTodoActions();
 
   return (
     <section className={styles.section}>
@@ -25,10 +25,10 @@ export function OverdueList({ todos, categories, today }: OverdueListProps) {
         {todos.map((todo) => (
           <li key={todo.id}>
             <TodoItem
-              todo={todo}
+              instance={toSeriesInstance(todo)}
               categories={categories}
               today={today}
-              extraAction={{ label: fr.day.moveToToday, onClick: () => void rescheduleTodo(todo.id, today) }}
+              extraAction={{ label: fr.day.moveToToday, onClick: () => void scheduleTodo(todo.id, today) }}
             />
           </li>
         ))}

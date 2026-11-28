@@ -17,7 +17,8 @@ Functional spec: **prompt.md** (in French). Read the relevant section before eac
 - **Local storage (client)**: IndexedDB via Dexie — the client's source of truth, the app must be fully usable offline
 - **Sync server**: Node + Hono + SQLite (better-sqlite3) + Drizzle ORM, running on the user's PC
 - **Network access**: Tailscale (`tailscale serve`) exposes the server over HTTPS to the iPhone
-- **Recurrence**: rrule | **Dates**: date-fns | **Drag & drop**: dnd-kit | **Tests**: Vitest
+- **Recurrence**: own module in /shared/src/recurrence (daily / weekly on weekdays / monthly, interval, until). Not rrule: it works in UTC and causes off-by-one-day bugs with local dates.
+- **Dates**: date-fns, local dates as "YYYY-MM-DD" strings, times as "HH:mm" | **Drag & drop**: @dnd-kit/core | **Tests**: Vitest
 - **Prayer times**: computed on the client with adhan (offline, no network). Location and calculation method come from user settings.
 - **Google Calendar**: fetched by the server, read-only (method to be validated with the user: private iCal URL or OAuth)
 
@@ -123,9 +124,11 @@ Pure logic in /shared (recurrence, stats, sync merge) must have Vitest tests.
 - Sync failure must never block or break the UI.
 
 ### Recurrence
-- Store the rule (rrule) + per-occurrence exceptions; expand occurrences at read time.
+- Store the rule on the to-do + per-occurrence exceptions (`TodoOccurrence`: completion, cancellation, changed fields); expand occurrences at read time (`buildTodoInstances`).
+- Occurrence ids are deterministic (`todoId:originalDate`) so two devices editing the same occurrence update the same record.
 - Never materialize recurring occurrences as separate records (prevents duplicates on reload).
-- Editing one occurrence must never alter the rest of the series unless the user chose "all future occurrences".
+- Editing one occurrence must never alter the rest of the series unless the user chose "this and following" (which ends the series and starts a new one).
+- Calendar UI works on `TodoInstance` (key + occurrenceDate) and goes through `instanceService`; whole to-dos go through `todoService`.
 
 ### Done vs scheduled
 - Scheduled time and actually completed time are distinct fields. Only items explicitly validated by the user count as done.

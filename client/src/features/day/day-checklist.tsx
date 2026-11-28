@@ -1,10 +1,10 @@
-import { groupDayTodosByPriority, type Category, type Todo } from '@todoapp/shared';
+import { groupDayTodosByPriority, type Category, type TodoInstance } from '@todoapp/shared';
 import { fr } from '../../i18n/fr';
 import { TodoItem } from '../todos/todo-item';
 import styles from './day-checklist.module.css';
 
 interface DayChecklistProps {
-  dayTodos: readonly Todo[];
+  dayTodos: readonly TodoInstance[];
   categories: readonly Category[];
   today: string;
 }
@@ -24,8 +24,8 @@ export function DayChecklist({ dayTodos, categories, today }: DayChecklistProps)
           </h3>
           <ul className={styles.list}>
             {group.todos.map((todo) => (
-              <li key={todo.id}>
-                <TodoItem todo={todo} categories={categories} today={today} inDayView />
+              <li key={todo.key}>
+                <TodoItem instance={todo} categories={categories} today={today} inDayView />
               </li>
             ))}
           </ul>

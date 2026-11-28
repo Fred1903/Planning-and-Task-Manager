@@ -7,6 +7,7 @@ import {
 } from '../config/constants';
 import { isValidLocalDate } from '../dates/local-date';
 import { isValidTime, timeToMinutes } from '../dates/time-of-day';
+import { isValidRecurrenceRule } from '../recurrence/recurrence-rule';
 import type { Category } from '../types/category';
 import type { TodoInput, TodoValidationError } from '../types/todo';
 
@@ -40,6 +41,16 @@ function validateSchedule(input: TodoInput): TodoValidationError[] {
   return errors;
 }
 
+function validateRecurrence(input: TodoInput): TodoValidationError[] {
+  if (input.recurrence === null) {
+    return [];
+  }
+  if (input.scheduledDate === null) {
+    return ['recurrenceWithoutDate'];
+  }
+  return isValidRecurrenceRule(input.recurrence, input.scheduledDate) ? [] : ['invalidRecurrence'];
+}
+
 export function validateTodoInput(
   input: TodoInput,
   categories: readonly Category[],
@@ -57,7 +68,7 @@ export function validateTodoInput(
     errors.push('invalidDueDate');
   }
 
-  errors.push(...validateSchedule(input));
+  errors.push(...validateSchedule(input), ...validateRecurrence(input));
 
   if (!isValidEstimate(input.estimatedMinutes)) {
     errors.push('invalidEstimate');

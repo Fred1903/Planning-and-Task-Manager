@@ -23,3 +23,9 @@ export function getCategoryPath(
   const root = findActive(category.parentId);
   return root === undefined ? null : { root, sub: category };
 }
+
+/** Color of the to-do's category: its sub-category's color, else its category's. */
+export function getCategoryColor(categoryId: string | null, categories: readonly Category[]): string | undefined {
+  const path = getCategoryPath(categoryId, categories);
+  return path === null ? undefined : (path.sub ?? path.root).color;
+}

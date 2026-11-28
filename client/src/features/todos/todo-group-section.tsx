@@ -1,4 +1,4 @@
-import type { Category, TodoGroup, TodoGroupLabel } from '@todoapp/shared';
+import { toSeriesInstance, type Category, type TodoGroup, type TodoGroupLabel } from '@todoapp/shared';
 import { CategoryBadge } from '../../components/category-badge';
 import { fr } from '../../i18n/fr';
 import { TodoItem } from './todo-item';
@@ -31,7 +31,7 @@ export function TodoGroupSection({ group, categories, today }: TodoGroupSectionP
       <ul className={styles.list}>
         {group.todos.map((todo) => (
           <li key={todo.id}>
-            <TodoItem todo={todo} categories={categories} today={today} />
+            <TodoItem instance={toSeriesInstance(todo)} categories={categories} today={today} />
           </li>
         ))}
       </ul>

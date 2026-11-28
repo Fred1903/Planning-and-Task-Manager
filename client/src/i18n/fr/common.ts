@@ -1,7 +1,10 @@
 import type { TabId, ThemeId } from '../../config/constants';
 
 const tabLabels: Record<TabId, string> = {
-  day: 'Journée',
+  day: 'Jour',
+  week: 'Semaine',
+  month: 'Mois',
+  year: 'Année',
   todos: 'To-do',
   settings: 'Réglages',
 };

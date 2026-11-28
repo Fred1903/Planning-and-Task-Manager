@@ -37,6 +37,7 @@ export function QuickAdd({ defaultCategoryId, scheduledDate }: QuickAddProps) {
       scheduledDate: scheduledDate ?? null,
       scheduledStart: startTime === '' ? null : startTime,
       estimatedMinutes: duration === '' ? null : Number(duration),
+      recurrence: null,
     });
     if (!result.ok) {
       setErrors(result.errors);

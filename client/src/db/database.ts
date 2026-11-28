@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Category, Setting, Todo } from '@todoapp/shared';
+import type { Category, Setting, Todo, TodoOccurrence } from '@todoapp/shared';
 import { DB_NAME } from '../config/constants';
 
 /** Device-local state, never synced. */
@@ -13,6 +13,7 @@ class AppDatabase extends Dexie {
   settings!: EntityTable<Setting, 'key'>;
   meta!: EntityTable<MetaEntry, 'key'>;
   todos!: EntityTable<Todo, 'id'>;
+  occurrences!: EntityTable<TodoOccurrence, 'id'>;
 
   constructor() {
     super(DB_NAME);
@@ -34,12 +35,24 @@ class AppDatabase extends Dexie {
             todo.scheduledStart ??= null;
           }),
       );
+    this.version(4)
+      .stores({
+        occurrences: 'id, todoId, updatedAt',
+      })
+      .upgrade((transaction) =>
+        transaction
+          .table<Todo>('todos')
+          .toCollection()
+          .modify((todo) => {
+            todo.recurrence ??= null;
+          }),
+      );
   }
 }
 
 export const db = new AppDatabase();
 
-/** Runs work atomically across categories and to-dos (e.g. category deletion). */
-export function inCategoriesAndTodosTransaction<T>(work: () => Promise<T>): Promise<T> {
-  return db.transaction('rw', db.categories, db.todos, work);
+/** Runs work atomically across categories, to-dos and occurrences. */
+export function inDataTransaction<T>(work: () => Promise<T>): Promise<T> {
+  return db.transaction('rw', [db.categories, db.todos, db.occurrences], work);
 }

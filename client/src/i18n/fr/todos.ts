@@ -37,6 +37,8 @@ const errors: Record<TodoError, string> = {
   startTimeWithoutDate: 'Choisis un jour pour pouvoir fixer une heure.',
   endsAfterMidnight: 'L’activité doit se terminer avant minuit.',
   invalidEstimate: `La durée doit être un nombre entier de minutes (max ${TODO_ESTIMATE_MAX_MINUTES}).`,
+  recurrenceWithoutDate: 'Choisis un jour de début pour répéter cette tâche.',
+  invalidRecurrence: 'La répétition est invalide (intervalle ou date de fin).',
   categoryNotFound: 'Cette catégorie n’existe plus.',
   todoNotFound: 'Ce to-do n’existe plus.',
 };

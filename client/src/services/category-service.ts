@@ -7,7 +7,7 @@ import {
   type CategoryResult,
 } from '@todoapp/shared';
 import { categoryRepository } from '../db/category-repository';
-import { inCategoriesAndTodosTransaction } from '../db/database';
+import { inDataTransaction } from '../db/database';
 import { todoRepository } from '../db/todo-repository';
 import { newSyncFields, nowIso } from './record-factory';
 
@@ -64,7 +64,7 @@ export const categoryService = {
 
   /** Soft-deletes the category, its sub-categories, and detaches or deletes their to-dos. */
   remove(id: string, todoAction: AttachedTodoAction): Promise<void> {
-    return inCategoriesAndTodosTransaction(async () => {
+    return inDataTransaction(async () => {
       const all = await categoryRepository.getAll();
       const ids = collectCategoryAndChildIds(id, all);
       const idSet = new Set(ids);
