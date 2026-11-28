@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { makeCategory } from '../categories/test-fixtures';
+import { TODO_ESTIMATE_MAX_MINUTES, TODO_TITLE_MAX_LENGTH } from '../config/constants';
+import type { TodoInput } from '../types/todo';
+import { validateTodoInput } from './todo-validation';
+
+const categories = [
+  makeCategory({ id: 'cours' }),
+  makeCategory({ id: 'anglais', parentId: 'cours' }),
+  makeCategory({ id: 'old', deletedAt: '2026-02-01T00:00:00.000Z' }),
+];
+
+const valid: TodoInput = {
+  title: 'Lire le chapitre 3',
+  categoryId: 'anglais',
+  priority: 'important',
+  dueDate: '2026-03-10',
+  scheduledDate: null,
+  estimatedMinutes: 45,
+};
+
+describe('validateTodoInput', () => {
+  it('accepts a valid to-do, with or without optional fields', () => {
+    expect(validateTodoInput(valid, categories)).toEqual([]);
+    expect(
+      validateTodoInput(
+        { ...valid, categoryId: null, dueDate: null, estimatedMinutes: null },
+        categories,
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects an empty or too long title', () => {
+    expect(validateTodoInput({ ...valid, title: '  ' }, categories)).toEqual(['titleRequired']);
+    const longTitle = 'x'.repeat(TODO_TITLE_MAX_LENGTH + 1);
+    expect(validateTodoInput({ ...valid, title: longTitle }, categories)).toEqual(['titleTooLong']);
+  });
+
+  it('rejects invalid dates', () => {
+    expect(validateTodoInput({ ...valid, dueDate: '2026-02-30' }, categories)).toEqual(['invalidDueDate']);
+    expect(validateTodoInput({ ...valid, scheduledDate: '10/03/2026' }, categories)).toEqual([
+      'invalidScheduledDate',
+    ]);
+  });
+
+  it('rejects non-positive, fractional or too large estimates', () => {
+    for (const estimatedMinutes of [0, -5, 1.5, TODO_ESTIMATE_MAX_MINUTES + 1]) {
+      expect(validateTodoInput({ ...valid, estimatedMinutes }, categories)).toEqual(['invalidEstimate']);
+    }
+  });
+
+  it('rejects a missing or deleted category', () => {
+    expect(validateTodoInput({ ...valid, categoryId: 'nope' }, categories)).toEqual(['categoryNotFound']);
+    expect(validateTodoInput({ ...valid, categoryId: 'old' }, categories)).toEqual(['categoryNotFound']);
+  });
+});

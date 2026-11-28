@@ -1,0 +1,41 @@
+/* Color themes. Components only use these semantic tokens, never raw colors. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: #f6f5fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #efedf7;
+  --color-border: #e2dff0;
+  --color-text: #1f1d2b;
+  --color-text-muted: #6b6880;
+  --color-primary: #7c6cf0;
+  --color-primary-hover: #6a59e6;
+  --color-on-primary: #ffffff;
+  --color-danger: #d64560;
+  --color-danger-surface: #fdecef;
+  --color-focus: #7c6cf066;
+  --color-priority-mandatory: #d64560;
+  --color-priority-important: #7c6cf0;
+  --color-priority-optional: #9a97ad;
+  --shadow-card: 0 1px 3px #1f1d2b14, 0 4px 16px #1f1d2b0a;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #15141c;
+  --color-surface: #1f1d29;
+  --color-surface-muted: #2a2836;
+  --color-border: #34313f;
+  --color-text: #f1effa;
+  --color-text-muted: #a19db5;
+  --color-primary: #a99cff;
+  --color-primary-hover: #bcb2ff;
+  --color-on-primary: #15141c;
+  --color-danger: #ff7a90;
+  --color-danger-surface: #3a1f27;
+  --color-focus: #a99cff66;
+  --color-priority-mandatory: #ff7a90;
+  --color-priority-important: #a99cff;
+  --color-priority-optional: #7d7990;
+  --shadow-card: 0 1px 3px #00000066;
+}

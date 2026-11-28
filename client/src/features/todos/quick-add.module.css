@@ -1,0 +1,30 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.title {
+  flex: 1 1 100%;
+}
+
+.category {
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .title {
+    flex-basis: 0;
+    flex-grow: 2;
+  }
+}
