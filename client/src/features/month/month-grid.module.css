@@ -57,6 +57,23 @@
   color: var(--color-on-primary);
 }
 
+/* Mobile: imported events become dots in the event color (like to-dos), chips from tablet up. */
+.events ul {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.events li {
+  width: var(--space-2);
+  height: var(--space-2);
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-external);
+  font-size: 0;
+}
+
 .items {
   display: flex;
   flex-wrap: wrap;
@@ -112,6 +129,21 @@
 @media (min-width: 640px) {
   .cell {
     min-height: 7rem;
+  }
+
+  .events ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .events li {
+    width: auto;
+    height: auto;
+    padding: 1px var(--space-2);
+    border-left: 3px solid var(--color-external);
+    border-radius: var(--radius-sm);
+    background: var(--color-external-surface);
+    font-size: var(--font-size-xs);
   }
 
   .items {

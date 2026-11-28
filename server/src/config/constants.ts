@@ -14,3 +14,17 @@ export const PULL_PAGE_SIZE = 500;
 export const MAX_PUSH_RECORDS = 5000;
 
 export const API_PREFIX = '/api';
+
+/** Imported calendar: refreshed at startup and then at this interval. */
+export const CALENDAR_REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+export const CALENDAR_FETCH_TIMEOUT_MS = 20_000;
+/** Events kept from this many days in the past to this many days ahead. */
+export const CALENDAR_WINDOW_DAYS = 366;
+/** Safety cap when expanding a recurring event without an end. */
+export const CALENDAR_MAX_OCCURRENCES_PER_EVENT = 1000;
+
+export const SERVER_SETTING_KEYS = {
+  calendarUrl: 'calendarUrl',
+  calendarLastRefreshAt: 'calendarLastRefreshAt',
+  calendarLastError: 'calendarLastError',
+} as const;

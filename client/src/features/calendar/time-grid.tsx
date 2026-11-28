@@ -1,14 +1,15 @@
 import {
   getTimelineRange,
-  layoutTimeline,
   minutesToTime,
   MINUTES_PER_HOUR,
   timeToMinutes,
+  type CalendarEventSlot,
   type Category,
   type TodoInstance,
 } from '@todoapp/shared';
 import { DEFAULT_TIMELINE_RANGE } from '../../config/constants';
 import type { PrayerEntry } from '../../hooks/use-prayers';
+import { buildGridItems } from './grid-items';
 import { TimeGridColumn } from './time-grid-column';
 import styles from './time-grid.module.css';
 
@@ -25,14 +26,16 @@ interface TimeGridProps {
   nowMinutes: number;
   /** Prayers per day, drawn above the blocks. */
   prayers: ReadonlyMap<string, PrayerEntry[]>;
+  /** Imported calendar events per day. */
+  events: ReadonlyMap<string, CalendarEventSlot[]>;
   onSelect: (instanceKey: string) => void;
 }
 
-/** Hour grid with one column per day and the timed to-dos as blocks. */
-export function TimeGrid({ columns, categories, today, nowMinutes, prayers, onSelect }: TimeGridProps) {
-  const laidOut = columns.map((column) => ({ day: column.day, blocks: layoutTimeline(column.todos) }));
+/** Hour grid with one column per day: timed to-dos, imported events and prayers. */
+export function TimeGrid({ columns, categories, today, nowMinutes, prayers, events, onSelect }: TimeGridProps) {
+  const laidOut = columns.map((column) => ({ day: column.day, items: buildGridItems(column.todos, events.get(column.day) ?? []) }));
   const { startHour, endHour } = getTimelineRange(
-    laidOut.flatMap((column) => column.blocks),
+    laidOut.flatMap((column) => column.items),
     DEFAULT_TIMELINE_RANGE,
     columns.flatMap((column) => (prayers.get(column.day) ?? []).map((entry) => timeToMinutes(entry.time))),
   );
@@ -50,11 +53,11 @@ export function TimeGrid({ columns, categories, today, nowMinutes, prayers, onSe
         ))}
       </div>
       <div className={styles.columns}>
-        {laidOut.map(({ day, blocks }) => (
+        {laidOut.map(({ day, items }) => (
           <TimeGridColumn
             key={day}
             day={day}
-            blocks={blocks}
+            items={items}
             startHour={startHour}
             hourCount={hourCount}
             nowOffset={day === today && isNowVisible ? nowOffset : null}

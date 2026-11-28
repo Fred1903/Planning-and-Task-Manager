@@ -88,6 +88,46 @@
   text-decoration: line-through;
 }
 
+/* Imported events: hatched and neutral, distinct from the user's own activities. */
+.eventBlock {
+  position: absolute;
+  top: calc(var(--top) * var(--timeline-hour-height) + 1px);
+  left: calc(var(--lane) / var(--lane-count) * 100% + 1px);
+  width: calc(100% / var(--lane-count) - 2px);
+  height: calc(var(--height) * var(--timeline-hour-height) - 2px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border-left: 4px solid var(--color-external);
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-external-surface) 0 6px,
+    var(--color-surface) 6px 12px
+  );
+  cursor: default;
+}
+
+/* Short blocks: time and title on one line so the title stays visible. */
+.block[data-short='true'],
+.eventBlock[data-short='true'] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.block[data-short='true'] .blockTitle,
+.eventBlock[data-short='true'] .blockTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .blockTime {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);

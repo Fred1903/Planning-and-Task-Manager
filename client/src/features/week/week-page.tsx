@@ -15,6 +15,7 @@ import { DESKTOP_MEDIA_QUERY } from '../../config/constants';
 import { useCategories } from '../../hooks/use-categories';
 import { useNow } from '../../hooks/use-clock';
 import { useMediaQuery } from '../../hooks/use-media-query';
+import { useCalendarEventSlots } from '../../hooks/use-calendar-events';
 import { countSchedule, usePrayerSchedule } from '../../hooks/use-prayers';
 import { useTodoInstances } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
@@ -38,6 +39,7 @@ export function WeekPage() {
   const instances = useTodoInstances(range);
   const categories = useCategories();
   const prayers = usePrayerSchedule(range);
+  const events = useCalendarEventSlots(range);
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [showReview, setShowReview] = useState(false);
@@ -51,7 +53,7 @@ export function WeekPage() {
   const isCurrentWeek = today >= range.start && today <= range.end;
   const editingInstance = weekTodos.find((instance) => instance.key === editingKey);
   const openDay = (day: string) => navigation.goTo('day', day === today ? null : day);
-  const calendarProps = { days, categories, today, prayers, onSelect: setEditingKey, onOpenDay: openDay };
+  const calendarProps = { days, categories, today, prayers, events, onSelect: setEditingKey, onOpenDay: openDay };
   const prayerCount = countSchedule(prayers);
 
   return (

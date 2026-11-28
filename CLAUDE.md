@@ -21,7 +21,7 @@ Functional spec: **prompt.md** (in French). Read the relevant section before eac
 - **Recurrence**: own module in /shared/src/recurrence (daily / weekly on weekdays / monthly, interval, until). Not rrule: it works in UTC and causes off-by-one-day bugs with local dates.
 - **Dates**: date-fns, local dates as "YYYY-MM-DD" strings, times as "HH:mm" | **Drag & drop**: @dnd-kit/core | **Tests**: Vitest
 - **Prayer times**: computed on the client with adhan (offline, no network). Location and calculation method come from user settings.
-- **Google Calendar**: fetched by the server, read-only (method to be validated with the user: private iCal URL or OAuth)
+- **Google Calendar**: read-only, through the calendar's secret iCal address (no OAuth: no Google Cloud project, no 7-day token expiry). The address is stored in the server's own table (server_settings), never synced. The server fetches and parses it with ical.js every 15 min and writes the occurrences as `calendarEvents` records (server-written only: devices pull them, the server rejects them in pushes).
 
 ### Targets
 - iPhone (Safari, installed to home screen as a PWA)

@@ -30,6 +30,7 @@ export const META_KEYS = {
 } as const;
 
 export const SYNC_API_PATH = '/api/sync';
+export const CALENDAR_API_PATH = '/api/calendar';
 export const SYNC_INTERVAL_MS = 30_000;
 export const SYNC_REQUEST_TIMEOUT_MS = 15_000;
 /** Same limit as the server's MAX_PUSH_RECORDS. */
@@ -64,3 +65,9 @@ export const TOUCH_DRAG_TOLERANCE_PX = 8;
 export const PRAYER_NOTIFY_OPTIONS: readonly number[] = [5, 10, 15, 30];
 
 export const GEOLOCATION_TIMEOUT_MS = 15_000;
+
+/** Imported events shorter than this are drawn at this height so they stay readable. */
+export const EVENT_MIN_DISPLAY_MINUTES = 15;
+
+/** Blocks shorter than this show their time and title on a single line. */
+export const SHORT_BLOCK_MINUTES = 45;

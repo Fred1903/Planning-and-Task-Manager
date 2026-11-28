@@ -6,6 +6,7 @@ import {
   type TimelineBlock,
   type TodoInstance,
 } from '@todoapp/shared';
+import { SHORT_BLOCK_MINUTES } from '../../config/constants';
 import { fr } from '../../i18n/fr';
 import { useCalendarDraggable } from './dnd/use-calendar-dnd';
 import styles from './time-grid.module.css';
@@ -33,6 +34,7 @@ export function TimeGridBlock({ block, top, categories, onSelect }: TimeGridBloc
       data-done={todo.completedAt !== null}
       data-priority={todo.priority}
       data-dragging={isDragging}
+      data-short={endMinutes - startMinutes < SHORT_BLOCK_MINUTES}
       onClick={() => onSelect(todo.key)}
       style={{
         '--top': top,

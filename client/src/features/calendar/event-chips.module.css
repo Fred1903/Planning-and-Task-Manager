@@ -1,0 +1,31 @@
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 1px var(--space-2);
+  border-left: 3px solid var(--color-external);
+  border-radius: var(--radius-sm);
+  background: var(--color-external-surface);
+  font-size: var(--font-size-xs);
+}
+
+.time {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

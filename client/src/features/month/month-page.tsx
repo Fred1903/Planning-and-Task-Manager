@@ -10,6 +10,7 @@ import {
 import { PeriodNavigator } from '../../components/period-navigator';
 import { useCategories } from '../../hooks/use-categories';
 import { useToday } from '../../hooks/use-clock';
+import { useCalendarEventSlots } from '../../hooks/use-calendar-events';
 import { useTodoInstances } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
 import { formatMonthTitle } from '../../i18n/format';
@@ -27,6 +28,7 @@ export function MonthPage() {
   const month = monthRange(anchor);
   const grid = monthGridRange(anchor);
   const instances = useTodoInstances(grid);
+  const events = useCalendarEventSlots(grid);
   const categories = useCategories();
   const [editingKey, setEditingKey] = useState<string | null>(null);
 
@@ -41,6 +43,7 @@ export function MonthPage() {
     deadlines: instances.filter(
       (instance) => instance.dueDate === day && instance.scheduledDate !== null && instance.scheduledDate !== day,
     ),
+    events: events.get(day) ?? [],
   }));
   const monthTodos = cells.filter((cell) => cell.inMonth).flatMap((cell) => cell.todos);
   const isCurrentMonth = today >= month.start && today <= month.end;

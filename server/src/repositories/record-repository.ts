@@ -23,6 +23,10 @@ export function createRecordRepository(db: AppDatabase) {
         .run();
     },
 
+    listByCollection(collection: string): Promise<RecordRow[]> {
+      return db.select().from(records).where(eq(records.collection, collection)).all();
+    },
+
     listSince(since: number, limit: number): Promise<RecordRow[]> {
       return db.select().from(records).where(gt(records.seq, since)).orderBy(asc(records.seq)).limit(limit).all();
     },

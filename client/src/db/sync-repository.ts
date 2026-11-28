@@ -1,4 +1,4 @@
-import { isNewerVersion, SYNC_COLLECTIONS, type SyncCollection, type SyncEnvelope } from '@todoapp/shared';
+import { CLIENT_COLLECTIONS, isNewerVersion, SYNC_COLLECTIONS, type SyncCollection, type SyncEnvelope } from '@todoapp/shared';
 import { db } from './database';
 
 /** Settings are keyed by `key`; every other synced table by `id`. */
@@ -15,10 +15,10 @@ function readVersion(record: unknown, collection: SyncCollection): { id: string;
 }
 
 export const syncRepository = {
-  /** Local records of every synced table updated after `since` (ISO date, '' = all). */
+  /** Local records of the tables devices write, updated after `since` (ISO date, '' = all). */
   async changedSince(since: string): Promise<SyncEnvelope[]> {
     const perCollection = await Promise.all(
-      SYNC_COLLECTIONS.map(async (collection) => {
+      CLIENT_COLLECTIONS.map(async (collection) => {
         const records = await tableOf(collection).where('updatedAt').above(since).toArray();
         return records.flatMap((data): SyncEnvelope[] => {
           const version = readVersion(data, collection);

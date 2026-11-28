@@ -9,6 +9,7 @@ import {
 import { PeriodNavigator } from '../../components/period-navigator';
 import { useCategories } from '../../hooks/use-categories';
 import { useNow } from '../../hooks/use-clock';
+import { useCalendarEventSlots } from '../../hooks/use-calendar-events';
 import { usePrayerSchedule } from '../../hooks/use-prayers';
 import { useTodoInstances, useTodos } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
@@ -32,6 +33,7 @@ export function DayPage() {
   const instances = useTodoInstances({ start: day, end: day });
   const categories = useCategories();
   const prayers = usePrayerSchedule({ start: day, end: day });
+  const events = useCalendarEventSlots({ start: day, end: day });
 
   if (todos === undefined || instances === undefined || categories === undefined) {
     return null;
@@ -68,6 +70,7 @@ export function DayPage() {
           today={today}
           nowMinutes={nowMinutes}
           prayers={prayers}
+          events={events}
           onSelect={setEditingKey}
         />
       </div>

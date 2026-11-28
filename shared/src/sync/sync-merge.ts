@@ -1,4 +1,4 @@
-import { SYNC_COLLECTIONS, type SyncCollection, type SyncEnvelope } from '../types/sync';
+import { CLIENT_COLLECTIONS, SYNC_COLLECTIONS, type ClientCollection, type SyncCollection, type SyncEnvelope } from '../types/sync';
 
 interface Versioned {
   updatedAt: string;
@@ -18,6 +18,10 @@ export function isNewerVersion(incoming: Versioned, stored: Versioned | undefine
 
 export function isSyncCollection(value: unknown): value is SyncCollection {
   return SYNC_COLLECTIONS.some((collection) => collection === value);
+}
+
+export function isClientCollection(value: unknown): value is ClientCollection {
+  return CLIENT_COLLECTIONS.some((collection) => collection === value);
 }
 
 /** Checks the shape of a record received over the network. */

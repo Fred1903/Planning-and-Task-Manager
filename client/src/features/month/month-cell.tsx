@@ -1,8 +1,9 @@
-import { parseLocalDate, type Category, type TodoInstance } from '@todoapp/shared';
+import { parseLocalDate, type CalendarEventSlot, type Category, type TodoInstance } from '@todoapp/shared';
 import { MONTH_CELL_MAX_ITEMS } from '../../config/constants';
 import { fr } from '../../i18n/fr';
 import { formatLongDate } from '../../i18n/format';
 import { useCalendarDroppable } from '../calendar/dnd/use-calendar-dnd';
+import { EventChips } from '../calendar/event-chips';
 import { MonthCellItem } from './month-cell-item';
 import styles from './month-grid.module.css';
 
@@ -12,6 +13,8 @@ export interface MonthCellData {
   todos: readonly TodoInstance[];
   /** To-dos planned on another day but due this day. */
   deadlines: readonly TodoInstance[];
+  /** Imported calendar events (read-only). */
+  events: readonly CalendarEventSlot[];
 }
 
 interface MonthCellProps {
@@ -24,9 +27,11 @@ interface MonthCellProps {
 
 /** One day of the month grid. Dropping a to-do here moves it to that day, keeping its time. */
 export function MonthCell({ cell, categories, today, onSelect, onOpenDay }: MonthCellProps) {
-  const { day, inMonth, todos, deadlines } = cell;
+  const { day, inMonth, todos, deadlines, events } = cell;
   const { ref, isOver } = useCalendarDroppable(`month:${day}`, { kind: 'day', day, keepTime: true });
-  const hidden = todos.length - MONTH_CELL_MAX_ITEMS;
+  const shownEvents = events.slice(0, MONTH_CELL_MAX_ITEMS);
+  const todoRoom = MONTH_CELL_MAX_ITEMS - shownEvents.length;
+  const hidden = events.length - shownEvents.length + Math.max(todos.length - todoRoom, 0);
 
   return (
     <div ref={ref} className={styles.cell} data-in-month={inMonth} data-today={day === today} data-over={isOver}>
@@ -38,8 +43,11 @@ export function MonthCell({ cell, categories, today, onSelect, onOpenDay }: Mont
       >
         {parseLocalDate(day).getDate()}
       </button>
+      <div className={styles.events}>
+        <EventChips slots={shownEvents} />
+      </div>
       <ul className={styles.items}>
-        {todos.slice(0, MONTH_CELL_MAX_ITEMS).map((instance) => (
+        {todos.slice(0, todoRoom).map((instance) => (
           <li key={instance.key}>
             <MonthCellItem instance={instance} categories={categories} onSelect={onSelect} />
           </li>

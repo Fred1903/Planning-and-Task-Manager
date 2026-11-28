@@ -1,7 +1,11 @@
-/** Synced tables. Device-local state (e.g. sync cursor, seed flags) is never synced. */
-export const SYNC_COLLECTIONS = ['categories', 'todos', 'occurrences', 'goals', 'reviews', 'settings', 'prayers'] as const;
+/** Tables devices write and push. Device-local state (e.g. sync cursor, seed flags) is never synced. */
+export const CLIENT_COLLECTIONS = ['categories', 'todos', 'occurrences', 'goals', 'reviews', 'settings', 'prayers'] as const;
+
+/** Every synced table: devices also pull what only the server writes (imported calendar events). */
+export const SYNC_COLLECTIONS = [...CLIENT_COLLECTIONS, 'calendarEvents'] as const;
 
 export type SyncCollection = (typeof SYNC_COLLECTIONS)[number];
+export type ClientCollection = (typeof CLIENT_COLLECTIONS)[number];
 
 /** A record as exchanged with the server. `data` is the full record; `id` is its key. */
 export interface SyncEnvelope {

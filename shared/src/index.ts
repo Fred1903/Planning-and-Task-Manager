@@ -82,14 +82,18 @@ export type {
   WeekReviewData,
 } from './types/review';
 export {
+  CLIENT_COLLECTIONS,
   SYNC_COLLECTIONS,
+  type ClientCollection,
   type PullResponse,
   type PushRequest,
   type PushResponse,
   type SyncCollection,
   type SyncEnvelope,
 } from './types/sync';
-export { isNewerVersion, isSyncCollection, isSyncEnvelope } from './sync/sync-merge';
+export { isClientCollection, isNewerVersion, isSyncCollection, isSyncEnvelope } from './sync/sync-merge';
+export type { CalendarEvent, CalendarEventSlot } from './types/calendar-event';
+export { buildEventSlots } from './calendar/event-slots';
 export {
   ASR_MADHABS,
   PRAYER_METHODS,
@@ -117,8 +121,10 @@ export { buildWeekReview } from './review/week-review';
 export { buildReviewInsights } from './review/review-insights';
 export { snapDropStart, type DropTimeInput } from './day/drop-time';
 export {
+  assignLanes,
   getTimelineRange,
   layoutTimeline,
+  type LaneItem,
   type TimelineBlock,
   type TimelineRange,
 } from './day/timeline-layout';

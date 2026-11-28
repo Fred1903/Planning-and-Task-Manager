@@ -1,13 +1,9 @@
 import { isSyncEnvelope, type PullResponse, type SyncEnvelope } from '@todoapp/shared';
-import {
-  META_KEYS,
-  SYNC_API_PATH,
-  SYNC_PUSH_BATCH_SIZE,
-  SYNC_REQUEST_TIMEOUT_MS,
-} from '../config/constants';
+import { META_KEYS, SYNC_API_PATH, SYNC_PUSH_BATCH_SIZE } from '../config/constants';
 import { metaRepository } from '../db/meta-repository';
 import { syncRepository } from '../db/sync-repository';
 import { nowIso } from './record-factory';
+import { requestServer } from './server-api';
 
 export type SyncOutcome = { ok: true } | { ok: false; error: 'offline' | 'unreachable' };
 
@@ -25,18 +21,12 @@ function isPullResponse(value: unknown): value is PullResponse {
   );
 }
 
-async function request(url: string, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(SYNC_REQUEST_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
-}
-
 /** Sends local changes not pushed yet, in batches, then remembers how far it got. */
-async function push(api: string): Promise<void> {
+async function push(): Promise<void> {
   const changes = await syncRepository.changedSince((await metaRepository.get(META_KEYS.syncLastPushedAt)) ?? '');
   for (let start = 0; start < changes.length; start += SYNC_PUSH_BATCH_SIZE) {
     const records: SyncEnvelope[] = changes.slice(start, start + SYNC_PUSH_BATCH_SIZE);
-    await request(`${api}/push`, {
+    await requestServer(`${SYNC_API_PATH}/push`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ records }),
@@ -47,10 +37,10 @@ async function push(api: string): Promise<void> {
 }
 
 /** Fetches what other devices changed since the last pull and applies it locally. */
-async function pull(api: string): Promise<void> {
+async function pull(): Promise<void> {
   let cursor = Number((await metaRepository.get(META_KEYS.syncCursor)) ?? '0');
   for (let hasMore = true; hasMore; ) {
-    const page: unknown = await request(`${api}/pull?since=${cursor}`);
+    const page = await requestServer(`${SYNC_API_PATH}/pull?since=${cursor}`);
     if (!isPullResponse(page)) throw new Error('Invalid pull response');
     await syncRepository.applyIncoming(page.records);
     cursor = page.cursor;
@@ -66,10 +56,9 @@ async function run(): Promise<SyncOutcome> {
     await metaRepository.set(META_KEYS.syncLastError, 'offline');
     return { ok: false, error: 'offline' };
   }
-  const api = `${(await metaRepository.get(META_KEYS.syncServerUrl)) ?? ''}${SYNC_API_PATH}`;
   try {
-    await push(api);
-    await pull(api);
+    await push();
+    await pull();
     await metaRepository.set(META_KEYS.syncLastSuccessAt, nowIso());
     await metaRepository.remove([META_KEYS.syncLastError]);
     return { ok: true };

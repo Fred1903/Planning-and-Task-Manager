@@ -7,7 +7,7 @@ import { openDatabase } from './db/database';
 
 const T1 = '2026-03-10T10:00:00.000Z';
 
-const app = createApp({ db: await openDatabase(':memory:'), clientDir: null });
+const { app } = createApp({ db: await openDatabase(':memory:'), clientDir: null });
 
 describe('HTTP API', () => {
 
@@ -37,7 +37,7 @@ describe('HTTP API', () => {
     const clientDir = mkdtempSync(join(tmpdir(), 'planning-client-'));
     writeFileSync(join(clientDir, 'index.html'), '<!doctype html><title>Planning</title>');
     writeFileSync(join(clientDir, 'app.js'), 'console.log(1)');
-    const withClient = createApp({ db: await openDatabase(':memory:'), clientDir });
+    const { app: withClient } = createApp({ db: await openDatabase(':memory:'), clientDir });
     expect(await (await withClient.request('/app.js')).text()).toBe('console.log(1)');
     expect(await (await withClient.request('/semaine')).text()).toContain('<title>Planning</title>');
     expect((await withClient.request('/api/health')).status).toBe(200);

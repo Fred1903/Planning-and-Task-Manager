@@ -8,6 +8,7 @@ import {
 import { PeriodNavigator } from '../../components/period-navigator';
 import { useCategories } from '../../hooks/use-categories';
 import { useToday } from '../../hooks/use-clock';
+import { useCalendarEventSlots } from '../../hooks/use-calendar-events';
 import { useTodoInstances } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
 import { formatYear } from '../../i18n/format';
@@ -34,6 +35,7 @@ export function YearPage() {
   const anchor = navigation.date ?? today;
   const year = yearRange(anchor);
   const instances = useTodoInstances(year);
+  const events = useCalendarEventSlots(year);
   const categories = useCategories();
 
   if (instances === undefined || categories === undefined) {
@@ -41,7 +43,10 @@ export function YearPage() {
   }
 
   const important = importantDays(instances);
-  const busyDays = new Set(instances.flatMap((instance) => instance.scheduledDate ?? instance.dueDate ?? []));
+  const busyDays = new Set([
+    ...instances.flatMap((instance) => instance.scheduledDate ?? instance.dueDate ?? []),
+    ...events.keys(),
+  ]);
   const months = Array.from({ length: MONTHS_PER_YEAR }, (_, index) => monthRange(addMonthsToLocalDate(year.start, index)));
   const isCurrentYear = today >= year.start && today <= year.end;
 

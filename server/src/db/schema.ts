@@ -18,3 +18,9 @@ export const records = sqliteTable(
 );
 
 export type RecordRow = typeof records.$inferSelect;
+
+/** Server-only settings, never synced (e.g. the secret calendar address). */
+export const serverSettings = sqliteTable('server_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});

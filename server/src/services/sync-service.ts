@@ -1,4 +1,5 @@
 import {
+  isClientCollection,
   isNewerVersion,
   isSyncCollection,
   isSyncEnvelope,
@@ -39,17 +40,19 @@ export function createSyncService(repository: RecordRepository) {
   }
 
   return {
-    /** Validates a push body: an object with a bounded array of well-formed records. */
+    /** Validates a push body: a bounded array of well-formed records of tables devices may write. */
     parsePushRequest(body: unknown): SyncEnvelope[] | null {
       if (typeof body !== 'object' || body === null || !('records' in body) || !Array.isArray(body.records)) {
         return null;
       }
       const list: unknown[] = body.records;
-      return list.length <= MAX_PUSH_RECORDS && list.every(isSyncEnvelope) ? list.filter(isSyncEnvelope) : null;
+      const isAllowed = (item: unknown): item is SyncEnvelope => isSyncEnvelope(item) && isClientCollection(item.collection);
+      return list.length <= MAX_PUSH_RECORDS && list.every(isAllowed) ? list.filter(isAllowed) : null;
     },
 
     /**
      * Stores each record that is newer than the server's copy (last-write-wins).
+     * Also used by the server itself for imported calendar events.
      * Re-pushing the same records is harmless, so a push interrupted midway can simply be retried.
      */
     push(envelopes: readonly SyncEnvelope[]): Promise<PushResponse> {

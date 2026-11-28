@@ -1,8 +1,9 @@
-import type { Category, TodoInstance } from '@todoapp/shared';
+import type { CalendarEventSlot, Category, TodoInstance } from '@todoapp/shared';
 import type { PrayerEntry } from '../../hooks/use-prayers';
 import { fr } from '../../i18n/fr';
 import { formatLongDate } from '../../i18n/format';
 import { AgendaItem } from '../calendar/agenda-item';
+import { EventChips } from '../calendar/event-chips';
 import { useCalendarDroppable } from '../calendar/dnd/use-calendar-dnd';
 import { PrayerDayChips } from '../prayers/prayer-day-chips';
 import { WeekDayHeader } from './week-day-header';
@@ -15,12 +16,13 @@ export interface WeekCalendarProps {
   onSelect: (instanceKey: string) => void;
   onOpenDay: (day: string) => void;
   prayers: ReadonlyMap<string, PrayerEntry[]>;
+  events: ReadonlyMap<string, CalendarEventSlot[]>;
 }
 
 type AgendaDayProps = Omit<WeekCalendarProps, 'days'> & { day: string; todos: readonly TodoInstance[] };
 
 /** One day card. Dropping a to-do here (long press on mobile) moves it to that day, keeping its time. */
-function AgendaDay({ day, todos, categories, today, onSelect, onOpenDay, prayers }: AgendaDayProps) {
+function AgendaDay({ day, todos, categories, today, onSelect, onOpenDay, prayers, events }: AgendaDayProps) {
   const dayPrayers = prayers.get(day) ?? [];
   const { ref, isOver } = useCalendarDroppable(`agenda:${day}`, { kind: 'day', day, keepTime: true });
 
@@ -28,7 +30,8 @@ function AgendaDay({ day, todos, categories, today, onSelect, onOpenDay, prayers
     <section ref={ref} className={styles.day} data-today={day === today} data-over={isOver}>
       <WeekDayHeader label={formatLongDate(day)} todos={todos} isToday={day === today} onOpen={() => onOpenDay(day)} />
       {dayPrayers.length > 0 && <PrayerDayChips entries={dayPrayers} />}
-      {todos.length === 0 ? (
+      <EventChips slots={events.get(day) ?? []} />
+      {todos.length === 0 && !events.has(day) ? (
         <p className={styles.empty}>{fr.calendar.week.emptyDay}</p>
       ) : (
         <ul className={styles.list}>

@@ -1,5 +1,14 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Category, Goal, PrayerCompletion, Setting, Todo, TodoOccurrence, WeeklyReview } from '@todoapp/shared';
+import type {
+  CalendarEvent,
+  Category,
+  Goal,
+  PrayerCompletion,
+  Setting,
+  Todo,
+  TodoOccurrence,
+  WeeklyReview,
+} from '@todoapp/shared';
 import { DB_NAME } from '../config/constants';
 
 /** Device-local state, never synced. */
@@ -17,6 +26,8 @@ class AppDatabase extends Dexie {
   goals!: EntityTable<Goal, 'id'>;
   reviews!: EntityTable<WeeklyReview, 'id'>;
   prayers!: EntityTable<PrayerCompletion, 'id'>;
+  /** Imported from the user's calendar by the server; read-only on devices. */
+  calendarEvents!: EntityTable<CalendarEvent, 'id'>;
 
   constructor() {
     super(DB_NAME);
@@ -71,6 +82,9 @@ class AppDatabase extends Dexie {
       });
     this.version(6).stores({
       prayers: 'id, date, updatedAt',
+    });
+    this.version(7).stores({
+      calendarEvents: 'id, updatedAt',
     });
   }
 }

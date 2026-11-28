@@ -18,21 +18,35 @@ export interface TimelineRange {
   endHour: number;
 }
 
-/**
- * Places timed to-dos on the timeline. Overlapping blocks share the width side by side:
- * each cluster of transitively overlapping blocks gets as many lanes as it needs.
- */
+/** Places timed to-dos on the timeline (see assignLanes). */
 export function layoutTimeline<T extends Todo>(dayTodos: readonly T[]): TimelineBlock<T>[] {
-  const blocks = dayTodos
-    .flatMap((todo): TimelineBlock<T>[] => {
+  return assignLanes(
+    dayTodos.flatMap((todo): TimelineBlock<T>[] => {
       if (todo.scheduledStart === null) return [];
       const startMinutes = timeToMinutes(todo.scheduledStart);
       const endMinutes = Math.min(startMinutes + getSlotMinutes(todo), MINUTES_PER_DAY);
       return [{ todo, startMinutes, endMinutes, lane: 0, laneCount: 1 }];
-    })
-    .sort((a, b) => a.startMinutes - b.startMinutes || b.endMinutes - a.endMinutes);
+    }),
+  );
+}
 
-  let cluster: TimelineBlock<T>[] = [];
+/** Anything placed on the hour grid. */
+export interface LaneItem {
+  startMinutes: number;
+  endMinutes: number;
+  lane: number;
+  laneCount: number;
+}
+
+/**
+ * Sorts items by time and gives each a lane: overlapping items share the width side by side,
+ * each cluster of transitively overlapping items getting as many lanes as it needs.
+ * The given items are updated in place.
+ */
+export function assignLanes<T extends LaneItem>(items: readonly T[]): T[] {
+  const blocks = [...items].sort((a, b) => a.startMinutes - b.startMinutes || b.endMinutes - a.endMinutes);
+
+  let cluster: T[] = [];
   let laneEnds: number[] = [];
   let clusterEnd = -1;
 
@@ -60,7 +74,7 @@ export function layoutTimeline<T extends Todo>(dayTodos: readonly T[]): Timeline
  * and every extra point in time (e.g. prayer times, in minutes) is visible.
  */
 export function getTimelineRange(
-  blocks: readonly TimelineBlock<Todo>[],
+  blocks: readonly LaneItem[],
   defaultRange: TimelineRange,
   extraMinutes: readonly number[] = [],
 ): TimelineRange {

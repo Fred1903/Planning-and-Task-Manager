@@ -1,6 +1,7 @@
 import { CategoryManager } from '../categories/category-manager';
 import { GoalManager } from '../goals/goal-manager';
 import { fr } from '../../i18n/fr';
+import { GoogleCalendarSettings } from './google-calendar-settings';
 import { PrayerSettings } from './prayer-settings';
 import { SyncSettings } from './sync-settings';
 import { ThemePicker } from './theme-picker';
@@ -14,6 +15,7 @@ export function SettingsPage() {
       <CategoryManager />
       <GoalManager />
       <PrayerSettings />
+      <GoogleCalendarSettings />
       <SyncSettings />
     </div>
   );
