@@ -2,10 +2,12 @@ import { useEffect } from 'react';
 import { reviewService } from '../services/review-service';
 import { seedService } from '../services/seed-service';
 import { useToday } from './use-clock';
+import { useAutoSync } from './use-sync';
 import { useApplyTheme } from './use-theme';
 
 export function useAppBootstrap(): void {
   useApplyTheme();
+  useAutoSync();
   const today = useToday();
 
   useEffect(() => {

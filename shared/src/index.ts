@@ -80,6 +80,15 @@ export type {
   WeeklyReview,
   WeekReviewData,
 } from './types/review';
+export {
+  SYNC_COLLECTIONS,
+  type PullResponse,
+  type PushRequest,
+  type PushResponse,
+  type SyncCollection,
+  type SyncEnvelope,
+} from './types/sync';
+export { isNewerVersion, isSyncCollection, isSyncEnvelope } from './sync/sync-merge';
 export { computeGoalProgress, toPercent } from './goals/goal-progress';
 export { validateGoalInput } from './goals/goal-validation';
 export { belongsToCategory, dayOf, plannedMinutesOf, realizedMinutesOf } from './goals/time-accounting';

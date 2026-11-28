@@ -18,7 +18,21 @@ export const SETTING_KEYS = {
 
 export const META_KEYS = {
   categoriesSeeded: 'categoriesSeeded',
+  /** Server sequence number already pulled. */
+  syncCursor: 'syncCursor',
+  /** Largest updatedAt already pushed: later local changes are pushed next time. */
+  syncLastPushedAt: 'syncLastPushedAt',
+  syncLastSuccessAt: 'syncLastSuccessAt',
+  syncLastError: 'syncLastError',
+  /** Empty = the server the app was opened from. */
+  syncServerUrl: 'syncServerUrl',
 } as const;
+
+export const SYNC_API_PATH = '/api/sync';
+export const SYNC_INTERVAL_MS = 30_000;
+export const SYNC_REQUEST_TIMEOUT_MS = 15_000;
+/** Same limit as the server's MAX_PUSH_RECORDS. */
+export const SYNC_PUSH_BATCH_SIZE = 5000;
 
 export const DEFAULT_CATEGORY_COLOR = '#7c6cf0';
 

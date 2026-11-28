@@ -3,12 +3,15 @@
   "private": true,
   "workspaces": [
     "shared",
-    "client"
+    "client",
+    "server"
   ],
   "scripts": {
     "dev": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
     "build": "npm run build -w client",
-    "test": "npm run test -w shared",
-    "typecheck": "npm run typecheck -w shared && npm run typecheck -w client"
+    "start": "npm run build && npm run start -w server",
+    "test": "npm run test -w shared && npm run test -w server",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w client && npm run typecheck -w server"
   }
 }

@@ -40,7 +40,14 @@ const monthYearFormat = new Intl.DateTimeFormat(DATE_LOCALE, { month: 'long', ye
 const monthFormat = new Intl.DateTimeFormat(DATE_LOCALE, { month: 'long' });
 const dayHeaderFormat = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: 'short', day: 'numeric' });
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const dateTimeFormat = new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: 'short', timeStyle: 'short' });
+
+/** ISO instant → "28/11/2026 14:32" */
+export function formatDateTime(isoInstant: string): string {
+  return dateTimeFormat.format(new Date(isoInstant));
+}
+
+const capitalize =(text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "23 – 29 nov. 2026", or "30 nov. – 6 déc. 2026" across months. */
 export function formatWeekTitle(range: { start: string; end: string }): string {

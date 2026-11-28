@@ -1,1 +1,48 @@
 # Planning-and-Task-Manager
+
+Personal planning app (day / week / month / year views, to-do list, goals, weekly review).
+Works offline on every device and syncs through a small server running on your PC.
+
+- `client/` – React PWA (installable on iPhone, Windows, Ubuntu)
+- `server/` – sync API + serves the built app (Node, Hono, SQLite via libsql)
+- `shared/` – types and pure logic used by both
+
+Requirements: Node.js 20+.
+
+## Run it
+
+```bash
+npm install
+npm start          # builds the app, then starts the server on http://127.0.0.1:8787
+```
+
+Data is stored in `server/data/planning.sqlite` (see `.env.example` to change port, host or folder).
+
+## Use it on your phone (Tailscale)
+
+The server only listens on this machine. [Tailscale](https://tailscale.com) makes it reachable,
+over HTTPS, from your own devices only.
+
+1. Install Tailscale on the PC and on the iPhone, signed in with the same account.
+2. In the Tailscale admin console, enable **MagicDNS** and **HTTPS certificates**.
+3. On the PC, with the server running:
+   ```bash
+   tailscale serve --bg 8787
+   ```
+   It prints the address, e.g. `https://my-pc.tail1234.ts.net`.
+   Do **not** use `tailscale funnel`: it would make the app public.
+4. On the iPhone, open that address in **Safari**, then Share → **Add to Home Screen**.
+5. On the PC, open the same address in Chrome or Edge and install it (icon in the address bar).
+
+Every device keeps its own copy of the data and works offline (even when the PC is off).
+Changes sync every 30 seconds, when the network comes back and when the app is reopened.
+Conflicts: the most recent change wins.
+
+## Develop
+
+```bash
+npm run dev:server   # sync server on :8787 (restarts on change)
+npm run dev          # app on http://localhost:5173, /api proxied to :8787
+npm test             # shared + server tests
+npm run typecheck
+```
