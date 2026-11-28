@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Category, Goal, Setting, Todo, TodoOccurrence, WeeklyReview } from '@todoapp/shared';
+import type { Category, Goal, PrayerCompletion, Setting, Todo, TodoOccurrence, WeeklyReview } from '@todoapp/shared';
 import { DB_NAME } from '../config/constants';
 
 /** Device-local state, never synced. */
@@ -16,6 +16,7 @@ class AppDatabase extends Dexie {
   occurrences!: EntityTable<TodoOccurrence, 'id'>;
   goals!: EntityTable<Goal, 'id'>;
   reviews!: EntityTable<WeeklyReview, 'id'>;
+  prayers!: EntityTable<PrayerCompletion, 'id'>;
 
   constructor() {
     super(DB_NAME);
@@ -68,12 +69,19 @@ class AppDatabase extends Dexie {
             occurrence.actualMinutes ??= null;
           });
       });
+    this.version(6).stores({
+      prayers: 'id, date, updatedAt',
+    });
   }
 }
 
 export const db = new AppDatabase();
 
-/** Runs work atomically across categories, to-dos, occurrences, goals and reviews. */
+/** Runs work atomically across the synced user data tables. */
 export function inDataTransaction<T>(work: () => Promise<T>): Promise<T> {
-  return db.transaction('rw', [db.categories, db.todos, db.occurrences, db.goals, db.reviews], work);
+  return db.transaction(
+    'rw',
+    [db.categories, db.todos, db.occurrences, db.goals, db.reviews, db.prayers, db.settings],
+    work,
+  );
 }

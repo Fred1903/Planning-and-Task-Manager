@@ -1,5 +1,5 @@
 /** Synced tables. Device-local state (e.g. sync cursor, seed flags) is never synced. */
-export const SYNC_COLLECTIONS = ['categories', 'todos', 'occurrences', 'goals', 'reviews', 'settings'] as const;
+export const SYNC_COLLECTIONS = ['categories', 'todos', 'occurrences', 'goals', 'reviews', 'settings', 'prayers'] as const;
 
 export type SyncCollection = (typeof SYNC_COLLECTIONS)[number];
 

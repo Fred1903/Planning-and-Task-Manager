@@ -14,6 +14,7 @@ export const WIDE_TABS: readonly TabId[] = ['day', 'week', 'month', 'year'];
 
 export const SETTING_KEYS = {
   theme: 'theme',
+  prayers: 'prayers',
 } as const;
 
 export const META_KEYS = {
@@ -58,3 +59,8 @@ export const DRAG_ACTIVATION_DISTANCE_PX = 5;
 /** Touch: a drag starts after a long press, so scrolling still works. */
 export const TOUCH_DRAG_DELAY_MS = 250;
 export const TOUCH_DRAG_TOLERANCE_PX = 8;
+
+/** Choices for the reminder before each prayer, in minutes. */
+export const PRAYER_NOTIFY_OPTIONS: readonly number[] = [5, 10, 15, 30];
+
+export const GEOLOCATION_TIMEOUT_MS = 15_000;

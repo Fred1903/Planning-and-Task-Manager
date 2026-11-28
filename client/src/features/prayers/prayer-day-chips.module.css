@@ -1,0 +1,34 @@
+.chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 2px;
+  border: 1px solid var(--color-prayer);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-prayer);
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--color-prayer);
+  color: var(--color-on-primary);
+}
+
+.name {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.time {
+  font-size: var(--font-size-xs);
+  opacity: 0.85;
+}

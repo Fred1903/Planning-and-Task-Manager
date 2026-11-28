@@ -47,4 +47,8 @@ describe('getTimelineRange', () => {
     expect(getTimelineRange(blocks, { startHour: 7, endHour: 22 })).toEqual({ startHour: 5, endHour: 24 });
     expect(getTimelineRange([], { startHour: 7, endHour: 22 })).toEqual({ startHour: 7, endHour: 22 });
   });
+
+  it('also includes extra points in time, such as prayer times', () => {
+    expect(getTimelineRange([], { startHour: 7, endHour: 22 }, [5 * 60 + 40, 22 * 60 + 50])).toEqual({ startHour: 5, endHour: 23 });
+  });
 });

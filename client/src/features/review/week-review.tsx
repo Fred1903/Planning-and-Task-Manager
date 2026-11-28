@@ -60,7 +60,7 @@ export function WeekReview({ week, today, onClose, onOpenWeek }: WeekReviewProps
       ) : (
         <>
           <ReviewInsights insights={data.insights} />
-          <ReviewSummary totals={data.totals} postponedCount={stored?.postponedCount ?? 0} />
+          <ReviewSummary totals={data.totals} postponedCount={stored?.postponedCount ?? 0} prayers={data.prayers} />
           <ReviewCategoryTable rows={data.rows} />
         </>
       )}

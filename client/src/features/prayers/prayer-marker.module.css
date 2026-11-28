@@ -1,0 +1,42 @@
+/* Above activity blocks (z-index), so a prayer stays visible when an activity overlaps it. */
+.marker {
+  position: absolute;
+  top: calc(var(--top) * var(--timeline-hour-height));
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 0;
+  border-top: 2px dashed var(--color-prayer);
+  pointer-events: none;
+}
+
+.chip {
+  position: absolute;
+  right: var(--space-1);
+  bottom: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: calc(100% - var(--space-2));
+  min-height: calc(var(--touch-target) / 2);
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--color-prayer);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-prayer);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.marker[data-done='true'] {
+  border-top-style: solid;
+}
+
+.marker[data-done='true'] .chip {
+  background: var(--color-prayer);
+  color: var(--color-on-primary);
+}

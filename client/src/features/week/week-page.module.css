@@ -15,9 +15,15 @@
 
 @media (min-width: 640px) {
   .summary {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     align-items: center;
   }
+}
+
+.prayers {
+  color: var(--color-prayer);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .desktop {

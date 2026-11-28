@@ -41,6 +41,7 @@ export {
   DEFAULT_SLOT_MINUTES,
   GOAL_MAX_SESSIONS,
   GOAL_MAX_TIME_MINUTES,
+  PRAYER_NOTIFY_MAX_MINUTES,
   RECURRENCE_MAX_INTERVAL,
   DUE_BUCKETS,
   HEX_COLOR_PATTERN,
@@ -89,6 +90,26 @@ export {
   type SyncEnvelope,
 } from './types/sync';
 export { isNewerVersion, isSyncCollection, isSyncEnvelope } from './sync/sync-merge';
+export {
+  ASR_MADHABS,
+  PRAYER_METHODS,
+  PRAYER_NAMES,
+  type AsrMadhab,
+  type PrayerCompletion,
+  type PrayerMethod,
+  type PrayerName,
+  type PrayerSettings,
+  type PrayerTime,
+} from './types/prayer';
+export { computePrayerTimes } from './prayer/prayer-times';
+export {
+  countPrayersDone,
+  DEFAULT_PRAYER_SETTINGS,
+  isValidPrayerSettings,
+  parsePrayerSettings,
+  prayerCompletionId,
+  PRAYERS_PER_DAY,
+} from './prayer/prayer-settings';
 export { computeGoalProgress, toPercent } from './goals/goal-progress';
 export { validateGoalInput } from './goals/goal-validation';
 export { belongsToCategory, dayOf, plannedMinutesOf, realizedMinutesOf } from './goals/time-accounting';

@@ -45,6 +45,8 @@ export interface WeekReviewData {
   rows: ReviewRow[];
   totals: ReviewTotals;
   insights: ReviewInsight[];
+  /** Prayers done / expected over the week. Absent when prayers are off, and in reviews saved before they existed. */
+  prayers?: { done: number; total: number };
 }
 
 /**

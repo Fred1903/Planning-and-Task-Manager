@@ -1,6 +1,7 @@
 import { CategoryManager } from '../categories/category-manager';
 import { GoalManager } from '../goals/goal-manager';
 import { fr } from '../../i18n/fr';
+import { PrayerSettings } from './prayer-settings';
 import { SyncSettings } from './sync-settings';
 import { ThemePicker } from './theme-picker';
 import styles from './settings-page.module.css';
@@ -12,6 +13,7 @@ export function SettingsPage() {
       <ThemePicker />
       <CategoryManager />
       <GoalManager />
+      <PrayerSettings />
       <SyncSettings />
     </div>
   );

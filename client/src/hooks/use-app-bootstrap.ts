@@ -2,12 +2,14 @@ import { useEffect } from 'react';
 import { reviewService } from '../services/review-service';
 import { seedService } from '../services/seed-service';
 import { useToday } from './use-clock';
+import { usePrayerNotifications } from './use-prayer-notifications';
 import { useAutoSync } from './use-sync';
 import { useApplyTheme } from './use-theme';
 
 export function useAppBootstrap(): void {
   useApplyTheme();
   useAutoSync();
+  usePrayerNotifications();
   const today = useToday();
 
   useEffect(() => {

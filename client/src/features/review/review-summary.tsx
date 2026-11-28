@@ -7,9 +7,10 @@ import sectionStyles from './week-review.module.css';
 interface ReviewSummaryProps {
   totals: ReviewTotals;
   postponedCount: number;
+  prayers: { done: number; total: number } | undefined;
 }
 
-export function ReviewSummary({ totals, postponedCount }: ReviewSummaryProps) {
+export function ReviewSummary({ totals, postponedCount, prayers }: ReviewSummaryProps) {
   const rate =
     totals.plannedMinutes > 0
       ? toPercent(totals.realizedMinutes, totals.plannedMinutes)
@@ -21,6 +22,7 @@ export function ReviewSummary({ totals, postponedCount }: ReviewSummaryProps) {
     { label: fr.review.done, value: String(totals.doneCount) },
     { label: fr.review.notDone, value: String(totals.totalCount - totals.doneCount) },
     { label: fr.review.postponed, value: String(postponedCount) },
+    ...(prayers ? [{ label: fr.prayers.title, value: fr.prayers.count(prayers.done, prayers.total) }] : []),
   ];
 
   return (

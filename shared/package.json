@@ -15,6 +15,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "adhan": "^4.4.6",
     "date-fns": "^4.4.0"
   }
 }

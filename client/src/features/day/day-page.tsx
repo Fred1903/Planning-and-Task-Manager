@@ -9,6 +9,7 @@ import {
 import { PeriodNavigator } from '../../components/period-navigator';
 import { useCategories } from '../../hooks/use-categories';
 import { useNow } from '../../hooks/use-clock';
+import { usePrayerSchedule } from '../../hooks/use-prayers';
 import { useTodoInstances, useTodos } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
 import { formatLongDate } from '../../i18n/format';
@@ -30,6 +31,7 @@ export function DayPage() {
   const todos = useTodos();
   const instances = useTodoInstances({ start: day, end: day });
   const categories = useCategories();
+  const prayers = usePrayerSchedule({ start: day, end: day });
 
   if (todos === undefined || instances === undefined || categories === undefined) {
     return null;
@@ -58,13 +60,14 @@ export function DayPage() {
         <OverdueList todos={overdueTodos} categories={categories} today={today} />
       )}
       <div className={styles.columns}>
-        <DayChecklist dayTodos={dayTodos} categories={categories} today={today} />
+        <DayChecklist dayTodos={dayTodos} categories={categories} today={today} prayers={prayers.get(day) ?? []} />
         <DayTimeline
           day={day}
           dayTodos={dayTodos}
           categories={categories}
           today={today}
           nowMinutes={nowMinutes}
+          prayers={prayers}
           onSelect={setEditingKey}
         />
       </div>

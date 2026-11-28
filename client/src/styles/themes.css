@@ -17,6 +17,7 @@
   --color-priority-mandatory: #d64560;
   --color-priority-important: #7c6cf0;
   --color-priority-optional: #9a97ad;
+  --color-prayer: #1f9d8a;
   --shadow-card: 0 1px 3px #1f1d2b14, 0 4px 16px #1f1d2b0a;
 }
 
@@ -37,5 +38,6 @@
   --color-priority-mandatory: #ff7a90;
   --color-priority-important: #a99cff;
   --color-priority-optional: #7d7990;
+  --color-prayer: #4fd1bd;
   --shadow-card: 0 1px 3px #00000066;
 }

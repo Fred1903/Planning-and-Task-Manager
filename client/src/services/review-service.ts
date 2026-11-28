@@ -2,7 +2,9 @@ import {
   addDaysToLocalDate,
   buildTodoInstances,
   buildWeekReview,
+  countPrayersDone,
   DAYS_PER_WEEK,
+  PRAYERS_PER_DAY,
   weekRange,
   type WeeklyReview,
   type WeekReviewData,
@@ -11,8 +13,10 @@ import { categoryRepository } from '../db/category-repository';
 import { inDataTransaction } from '../db/database';
 import { goalRepository } from '../db/goal-repository';
 import { occurrenceRepository } from '../db/occurrence-repository';
+import { prayerRepository } from '../db/prayer-repository';
 import { reviewRepository } from '../db/review-repository';
 import { todoRepository } from '../db/todo-repository';
+import { prayerService } from './prayer-service';
 import { newSyncFields, nowIso } from './record-factory';
 
 /** One review per week, with the same id on every device. */
@@ -20,13 +24,18 @@ const reviewId = (weekStart: string) => `review:${weekStart}`;
 
 async function computeWeekReview(weekStart: string): Promise<WeekReviewData> {
   const week = weekRange(weekStart);
-  const [todos, occurrences, goals, categories] = await Promise.all([
+  const [todos, occurrences, goals, categories, prayerSettings, prayerCompletions] = await Promise.all([
     todoRepository.getAll(),
     occurrenceRepository.getAll(),
     goalRepository.getAll(),
     categoryRepository.getAll(),
+    prayerService.getSettings(),
+    prayerRepository.getAll(),
   ]);
-  return buildWeekReview(buildTodoInstances(todos, occurrences, week.start, week.end), goals, categories, week);
+  const review = buildWeekReview(buildTodoInstances(todos, occurrences, week.start, week.end), goals, categories, week);
+  if (!prayerSettings.enabled || prayerSettings.latitude === null) return review;
+  const prayers = { done: countPrayersDone(prayerCompletions, week.start, week.end), total: DAYS_PER_WEEK * PRAYERS_PER_DAY };
+  return { ...review, prayers };
 }
 
 async function upsertReview(weekStart: string, change: (review: WeeklyReview) => WeeklyReview): Promise<void> {

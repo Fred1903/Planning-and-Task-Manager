@@ -55,13 +55,23 @@ export function layoutTimeline<T extends Todo>(dayTodos: readonly T[]): Timeline
   return blocks;
 }
 
-/** The default visible range, widened to whole hours so every block fits. */
+/**
+ * The default visible range, widened to whole hours so every block fits,
+ * and every extra point in time (e.g. prayer times, in minutes) is visible.
+ */
 export function getTimelineRange(
   blocks: readonly TimelineBlock<Todo>[],
   defaultRange: TimelineRange,
+  extraMinutes: readonly number[] = [],
 ): TimelineRange {
-  const starts = blocks.map((block) => Math.floor(block.startMinutes / MINUTES_PER_HOUR));
-  const ends = blocks.map((block) => Math.ceil(block.endMinutes / MINUTES_PER_HOUR));
+  const starts = [
+    ...blocks.map((block) => Math.floor(block.startMinutes / MINUTES_PER_HOUR)),
+    ...extraMinutes.map((minutes) => Math.floor(minutes / MINUTES_PER_HOUR)),
+  ];
+  const ends = [
+    ...blocks.map((block) => Math.ceil(block.endMinutes / MINUTES_PER_HOUR)),
+    ...extraMinutes.map((minutes) => Math.floor(minutes / MINUTES_PER_HOUR) + 1),
+  ];
   return {
     startHour: Math.min(defaultRange.startHour, ...starts),
     endHour: Math.max(defaultRange.endHour, ...ends),

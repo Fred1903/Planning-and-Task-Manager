@@ -15,6 +15,7 @@ import { DESKTOP_MEDIA_QUERY } from '../../config/constants';
 import { useCategories } from '../../hooks/use-categories';
 import { useNow } from '../../hooks/use-clock';
 import { useMediaQuery } from '../../hooks/use-media-query';
+import { countSchedule, usePrayerSchedule } from '../../hooks/use-prayers';
 import { useTodoInstances } from '../../hooks/use-todos';
 import { fr } from '../../i18n/fr';
 import { formatWeekTitle } from '../../i18n/format';
@@ -36,6 +37,7 @@ export function WeekPage() {
   const range = weekRange(anchor);
   const instances = useTodoInstances(range);
   const categories = useCategories();
+  const prayers = usePrayerSchedule(range);
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [showReview, setShowReview] = useState(false);
@@ -49,7 +51,8 @@ export function WeekPage() {
   const isCurrentWeek = today >= range.start && today <= range.end;
   const editingInstance = weekTodos.find((instance) => instance.key === editingKey);
   const openDay = (day: string) => navigation.goTo('day', day === today ? null : day);
-  const calendarProps = { days, categories, today, onSelect: setEditingKey, onOpenDay: openDay };
+  const calendarProps = { days, categories, today, prayers, onSelect: setEditingKey, onOpenDay: openDay };
+  const prayerCount = countSchedule(prayers);
 
   return (
     <div className={styles.page}>
@@ -77,6 +80,9 @@ export function WeekPage() {
               emptyText={fr.calendar.week.nothingPlanned}
               label={fr.calendar.week.progressLabel}
             />
+            {prayerCount.total > 0 && (
+              <span className={styles.prayers}>{fr.prayers.weekCount(prayerCount.done, prayerCount.total)}</span>
+            )}
             <Button variant="primary" onClick={() => setShowReview(true)}>
               {fr.review.open}
             </Button>
