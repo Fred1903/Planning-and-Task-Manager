@@ -6,3 +6,7 @@ coverage/
 .env.*
 !.env.example
 *.local
+
+# Local design references (not part of the app)
+Example/
+WhatsApp*/
