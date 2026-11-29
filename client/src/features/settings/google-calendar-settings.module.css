@@ -1,27 +1,68 @@
 .section {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-3);
 }
 
 .status {
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--color-external);
+  border-left: 3px solid var(--color-danger);
   border-radius: var(--radius-sm);
-  background: var(--color-external-surface);
+  background: var(--color-danger-surface);
   font-size: var(--font-size-sm);
 }
 
-.status p {
+.calendars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.status[data-error='true'],
-.status[data-error=''] {
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-3) var(--space-3);
+  border-left: 6px solid var(--calendar-color, var(--color-external));
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.calendar[data-error='true'] {
   border-left-color: var(--color-danger);
-  background: var(--color-danger-surface);
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--calendar-color);
+}
+
+.calendarName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendarStatus {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
 .actions {
@@ -30,10 +71,20 @@
   gap: var(--space-2);
 }
 
+.addPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.addTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
 .form {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-2);
   width: 100%;
 }
@@ -46,16 +97,44 @@
 
 .form label {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-1);
-  width: 100%;
-  font-size: var(--font-size-xs);
+  min-width: 0;
   color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
 .form input {
   color: var(--color-text);
   font-size: var(--font-size-md);
+}
+
+.nameRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.form .colorField {
+  flex: none;
+}
+
+.colorField input {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .hint {

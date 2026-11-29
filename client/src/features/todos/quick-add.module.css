@@ -22,14 +22,6 @@
   flex: 1 1 10rem;
 }
 
-.time {
-  flex: 0 1 7rem;
-}
-
-.duration {
-  flex: 0 1 7.5rem;
-}
-
 @media (min-width: 640px) {
   .title {
     flex-basis: 0;

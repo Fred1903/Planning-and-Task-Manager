@@ -93,7 +93,7 @@ export {
   type SyncEnvelope,
 } from './types/sync';
 export { isClientCollection, isNewerVersion, isSyncCollection, isSyncEnvelope } from './sync/sync-merge';
-export type { CalendarEvent, CalendarEventSlot } from './types/calendar-event';
+export type { CalendarEvent, CalendarEventSlot, CalendarSourceStatus, CalendarStatusResponse } from './types/calendar-event';
 export { buildEventSlots } from './calendar/event-slots';
 export {
   ASR_MADHABS,

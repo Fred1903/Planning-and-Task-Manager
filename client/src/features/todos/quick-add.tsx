@@ -10,17 +10,13 @@ import styles from './quick-add.module.css';
 
 interface QuickAddProps {
   defaultCategoryId: string | null;
-  /** When set, the to-do is planned on this day and a start time and duration can be given. */
-  scheduledDate?: string;
 }
 
 /** One-line to-do creation. The chosen category is kept to add several to-dos in a row. */
-export function QuickAdd({ defaultCategoryId, scheduledDate }: QuickAddProps) {
+export function QuickAdd({ defaultCategoryId }: QuickAddProps) {
   const { createTodo } = useTodoActions();
   const [title, setTitle] = useState('');
   const [categoryId, setCategoryId] = useState(defaultCategoryId ?? CATEGORY_FILTER_NONE);
-  const [startTime, setStartTime] = useState('');
-  const [duration, setDuration] = useState('');
   const [errors, setErrors] = useState<TodoError[]>([]);
 
   useEffect(() => {
@@ -34,9 +30,9 @@ export function QuickAdd({ defaultCategoryId, scheduledDate }: QuickAddProps) {
       categoryId: categoryId === CATEGORY_FILTER_NONE ? null : categoryId,
       priority: DEFAULT_TODO_PRIORITY,
       dueDate: null,
-      scheduledDate: scheduledDate ?? null,
-      scheduledStart: startTime === '' ? null : startTime,
-      estimatedMinutes: duration === '' ? null : Number(duration),
+      scheduledDate: null,
+      scheduledStart: null,
+      estimatedMinutes: null,
       recurrence: null,
     });
     if (!result.ok) {
@@ -45,8 +41,6 @@ export function QuickAdd({ defaultCategoryId, scheduledDate }: QuickAddProps) {
     }
     setErrors([]);
     setTitle('');
-    setStartTime('');
-    setDuration('');
   }
 
   return (
@@ -66,27 +60,6 @@ export function QuickAdd({ defaultCategoryId, scheduledDate }: QuickAddProps) {
           onChange={setCategoryId}
           leadingOptions={[{ value: CATEGORY_FILTER_NONE, label: fr.categories.none }]}
         />
-        {scheduledDate !== undefined && (
-          <>
-            <input
-              type="time"
-              className={styles.time}
-              aria-label={fr.todos.startTimeLabel}
-              value={startTime}
-              onChange={(event) => setStartTime(event.target.value)}
-            />
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              className={styles.duration}
-              placeholder={fr.todos.estimateLabel}
-              aria-label={fr.todos.estimateLabel}
-              value={duration}
-              onChange={(event) => setDuration(event.target.value)}
-            />
-          </>
-        )}
         <Button type="submit" variant="primary">
           {fr.actions.add}
         </Button>

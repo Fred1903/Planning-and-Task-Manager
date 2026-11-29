@@ -6,6 +6,7 @@ import { PrioritySelect } from '../../components/priority-select';
 import { fr } from '../../i18n/fr';
 import { ErrorList } from './error-list';
 import { RecurrenceFields } from './recurrence-fields';
+import { ScheduleTimeFields } from './schedule-time-fields';
 import styles from './todo-form.module.css';
 
 const emptyToNull = (value: string) => (value === '' ? null : value);
@@ -27,7 +28,7 @@ export function TodoForm({ initial, allowRecurrence, submitLabel, onSubmit, onDo
   const [dueDate, setDueDate] = useState(initial.dueDate ?? '');
   const [scheduledDate, setScheduledDate] = useState(initial.scheduledDate ?? '');
   const [scheduledStart, setScheduledStart] = useState(initial.scheduledStart ?? '');
-  const [estimate, setEstimate] = useState(initial.estimatedMinutes?.toString() ?? '');
+  const [estimate, setEstimate] = useState(initial.estimatedMinutes);
   const [recurrence, setRecurrence] = useState(initial.recurrence);
   const [errors, setErrors] = useState<TodoError[]>([]);
 
@@ -40,7 +41,7 @@ export function TodoForm({ initial, allowRecurrence, submitLabel, onSubmit, onDo
       dueDate: emptyToNull(dueDate),
       scheduledDate: emptyToNull(scheduledDate),
       scheduledStart: emptyToNull(scheduledStart),
-      estimatedMinutes: estimate === '' ? null : Number(estimate),
+      estimatedMinutes: estimate,
       recurrence: scheduledDate === '' ? null : recurrence,
     };
     const result = await onSubmit(input);
@@ -77,14 +78,7 @@ export function TodoForm({ initial, allowRecurrence, submitLabel, onSubmit, onDo
         <span>{fr.todos.scheduledDateLabel}</span>
         <input type="date" value={scheduledDate} onChange={(event) => setScheduledDate(event.target.value)} />
       </label>
-      <label>
-        <span>{fr.todos.startTimeLabel}</span>
-        <input type="time" value={scheduledStart} onChange={(event) => setScheduledStart(event.target.value)} />
-      </label>
-      <label>
-        <span>{fr.todos.estimateLabel}</span>
-        <input type="number" inputMode="numeric" min={1} value={estimate} onChange={(event) => setEstimate(event.target.value)} />
-      </label>
+      <ScheduleTimeFields start={scheduledStart} onStartChange={setScheduledStart} minutes={estimate} onMinutesChange={setEstimate} />
       {allowRecurrence && scheduledDate !== '' && (
         <div className={styles.wide}>
           <RecurrenceFields value={recurrence} onChange={setRecurrence} startDate={scheduledDate} />

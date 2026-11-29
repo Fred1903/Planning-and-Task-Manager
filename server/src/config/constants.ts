@@ -24,7 +24,15 @@ export const CALENDAR_WINDOW_DAYS = 366;
 export const CALENDAR_MAX_OCCURRENCES_PER_EVENT = 1000;
 
 export const SERVER_SETTING_KEYS = {
-  calendarUrl: 'calendarUrl',
-  calendarLastRefreshAt: 'calendarLastRefreshAt',
-  calendarLastError: 'calendarLastError',
+  /** Connected calendars (JSON list, with their secret addresses). */
+  calendars: 'calendars',
+  /** Single calendar of earlier versions, migrated into the list. */
+  legacyCalendarUrl: 'calendarUrl',
+  legacyCalendarLastRefreshAt: 'calendarLastRefreshAt',
+  legacyCalendarLastError: 'calendarLastError',
 } as const;
+
+export const CALENDAR_NAME_MAX_LENGTH = 40;
+/** Name and color given to the calendar migrated from the single-calendar version. */
+export const LEGACY_CALENDAR_NAME = 'Google Agenda';
+export const DEFAULT_CALENDAR_COLOR = '#4a7fc1';

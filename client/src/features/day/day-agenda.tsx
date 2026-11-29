@@ -12,6 +12,7 @@ import { FREE_GAP_MIN_MINUTES } from '../../config/constants';
 import { usePrayerActions, type PrayerEntry } from '../../hooks/use-prayers';
 import { fr } from '../../i18n/fr';
 import { formatDuration } from '../../i18n/format';
+import { eventColorStyle } from '../calendar/event-color';
 import { TodoItem } from '../todos/todo-item';
 import styles from './day-agenda.module.css';
 
@@ -93,9 +94,9 @@ export function DayAgenda({ dayTodos, categories, today, nowMinutes, prayers, ev
             </span>
             {item.kind === 'todo' && <TodoItem instance={item.todo} categories={categories} today={today} inDayView hideTime />}
             {item.kind === 'event' && (
-              <div className={styles.event}>
+              <div className={styles.event} style={eventColorStyle(item.slot.event)}>
                 <span className={styles.eventTitle}>{item.slot.event.title}</span>
-                <span className={styles.eventSource}>{fr.google.title}</span>
+                <span className={styles.eventSource}>{item.slot.event.calendarName ?? fr.google.title}</span>
               </div>
             )}
             {item.kind === 'prayer' && <PrayerRow prayer={item.prayer} />}

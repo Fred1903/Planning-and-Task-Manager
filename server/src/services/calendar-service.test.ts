@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { PullResponse, SyncEnvelope } from '@todoapp/shared';
+import type { CalendarStatusResponse, PullResponse, SyncEnvelope } from '@todoapp/shared';
 import { createApp } from '../app';
 import { openDatabase } from '../db/database';
-import type { CalendarStatus } from './calendar-service';
+import { createServerSettingRepository } from '../repositories/server-setting-repository';
 
 /** Test-only: reads a response of this very API, whose shape the server code defines. */
 async function body<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-const SECRET_URL = 'https://calendar.google.com/calendar/ical/me%40gmail.com/private-abc123/basic.ics';
+const PERSONAL = 'https://calendar.google.com/calendar/ical/me%40gmail.com/private-abc123/basic.ics';
+const WORK = 'https://calendar.google.com/calendar/ical/work%40gmail.com/private-def456/basic.ics';
 const inDays = (days: number, hour: number) => {
   const date = new Date(Date.now() + days * 86_400_000);
   date.setUTCHours(hour, 0, 0, 0);
@@ -18,74 +19,98 @@ const inDays = (days: number, hour: number) => {
 const vevent = (uid: string, title: string, days: number) =>
   `BEGIN:VEVENT\nUID:${uid}\nSUMMARY:${title}\nDTSTART:${inDays(days, 9)}\nDTEND:${inDays(days, 10)}\nEND:VEVENT`;
 const feed = (...events: string[]) => `BEGIN:VCALENDAR\nVERSION:2.0\n${events.join('\n')}\nEND:VCALENDAR`;
+const field = (record: SyncEnvelope, key: string): unknown => Reflect.get(Object(record.data), key);
 
 async function setup() {
-  const state = { feed: feed(vevent('a', 'Dentiste', 2), vevent('b', 'Réunion', 3)), fail: false };
+  const db = await openDatabase(':memory:');
+  const feeds = new Map([
+    [PERSONAL, feed(vevent('a', 'Dentiste', 2), vevent('b', 'Réunion', 3))],
+    [WORK, feed(vevent('b', 'Réunion', 3), vevent('c', 'Comité', 4))],
+  ]);
+  const failing = new Set<string>();
   const { app } = createApp({
-    db: await openDatabase(':memory:'),
+    db,
     clientDir: null,
     fetchText: async (url) => {
-      if (state.fail) throw new Error('fetch failed');
-      expect(url).toBe(SECRET_URL);
-      return state.feed;
+      if (failing.has(url)) throw new Error('fetch failed');
+      return feeds.get(url) ?? '';
     },
   });
-  const status = async (path: string, init?: RequestInit) => body<CalendarStatus>(await app.request(path, init));
-  const put = (url: string | null) =>
-    app.request('/api/calendar/source', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+  const json = (method: string, path: string, data?: unknown) =>
+    app.request(`/api/calendar${path}`, { method, headers: { 'content-type': 'application/json' }, body: data === undefined ? undefined : JSON.stringify(data) });
+  const add = async (name: string, url: string) => body<CalendarStatusResponse>(await json('POST', '/calendars', { name, color: '#3366cc', url }));
   const pull = async (since: number) => body<PullResponse>(await app.request(`/api/sync/pull?since=${since}`));
-  return { app, state, status, put, pull };
+  const live = async () => (await pull(0)).records.filter((record) => field(record, 'deletedAt') === null);
+  return { app, db, feeds, failing, json, add, pull, live };
 }
 
 describe('calendar import', () => {
-  it('imports the feed as calendarEvents records and never exposes the secret address', async () => {
-    const { put, pull, status: getStatus } = await setup();
-    const response = await put(SECRET_URL.replace('https://', 'webcal://'));
-    expect(response.status).toBe(200);
-    const status = await body<CalendarStatus>(response);
-    expect(status).toMatchObject({ configured: true, lastError: null, eventCount: 2 });
-    expect(JSON.stringify(status)).not.toContain('private-abc123');
-    const { records } = await pull(0);
-    expect(records.map((record: SyncEnvelope) => [record.collection, Reflect.get(Object(record.data), 'title')])).toEqual([
-      ['calendarEvents', 'Dentiste'],
-      ['calendarEvents', 'Réunion'],
+  it('imports several calendars, one record per calendar, and never exposes the addresses', async () => {
+    const { add, live } = await setup();
+    await add('Perso', PERSONAL);
+    const status = await add('Travail', WORK);
+    expect(status.calendars.map((c) => [c.name, c.eventCount, c.lastError])).toEqual([
+      ['Perso', 2, null],
+      ['Travail', 2, null],
     ]);
-    expect((await getStatus('/api/calendar/status')).configured).toBe(true);
+    expect(JSON.stringify(status)).not.toContain('private-');
+    const events = await live();
+    expect(events).toHaveLength(4);
+    expect(events.filter((record) => field(record, 'title') === 'Réunion').map((record) => field(record, 'calendarName'))).toEqual(['Perso', 'Travail']);
   });
 
-  it('only sends changes on refresh: updates, deletions, nothing for unchanged events', async () => {
-    const { put, pull, state, app } = await setup();
-    await put(SECRET_URL);
+  it('only sends changes on refresh, and keeps the events of a calendar that fails', async () => {
+    const { add, pull, feeds, failing, json } = await setup();
+    await add('Perso', PERSONAL);
+    await add('Travail', WORK);
     const { cursor } = await pull(0);
-    await app.request('/api/calendar/refresh', { method: 'POST' });
+    await json('POST', '/refresh');
     expect((await pull(cursor)).records).toEqual([]);
 
-    state.feed = feed(vevent('a', 'Dentiste (déplacé)', 2));
-    await app.request('/api/calendar/refresh', { method: 'POST' });
-    const changes = (await pull(cursor)).records.map((record: SyncEnvelope) => [Reflect.get(Object(record.data), 'title'), Reflect.get(Object(record.data), 'deletedAt') !== null]);
+    feeds.set(PERSONAL, feed(vevent('a', 'Dentiste (déplacé)', 2)));
+    failing.add(WORK);
+    const status = await body<CalendarStatusResponse>(await json('POST', '/refresh'));
+    expect(status.calendars.map((c) => [c.name, c.eventCount, c.lastError])).toEqual([
+      ['Perso', 1, null],
+      ['Travail', 2, 'fetch failed'],
+    ]);
+    const changes = (await pull(cursor)).records.map((record) => [field(record, 'title'), field(record, 'deletedAt') !== null]);
     expect(changes).toEqual([
       ['Dentiste (déplacé)', false],
       ['Réunion', true],
     ]);
   });
 
-  it('keeps the last events when the feed cannot be fetched, and reports the error', async () => {
-    const { put, state, status: getStatus } = await setup();
-    await put(SECRET_URL);
-    state.fail = true;
-    const status = await getStatus('/api/calendar/refresh', { method: 'POST' });
-    expect(status).toMatchObject({ configured: true, lastError: 'fetch failed', eventCount: 2 });
+  it('renames and recolors a calendar on its events, and removes them when disconnected', async () => {
+    const { add, json, live } = await setup();
+    const { calendars } = await add('Perso', PERSONAL);
+    const id = calendars[0]?.id ?? '';
+    await json('PATCH', `/calendars/${id}`, { name: 'Maison', color: '#aa3355' });
+    expect((await live()).map((record) => [field(record, 'calendarName'), field(record, 'color')])).toEqual([
+      ['Maison', '#aa3355'],
+      ['Maison', '#aa3355'],
+    ]);
+    const removed = await body<CalendarStatusResponse>(await json('DELETE', `/calendars/${id}`));
+    expect(removed.calendars).toEqual([]);
+    expect(await live()).toEqual([]);
+    expect((await json('DELETE', `/calendars/${id}`)).status).toBe(404);
   });
 
-  it('rejects non-https addresses and removes events on disconnect', async () => {
-    const { put, pull } = await setup();
-    expect((await put('http://example.com/cal.ics')).status).toBe(400);
-    expect((await put('not a url')).status).toBe(400);
-    await put(SECRET_URL);
-    const disconnected = await body<CalendarStatus>(await put(null));
-    expect(disconnected).toMatchObject({ configured: false, eventCount: 0 });
-    const { records } = await pull(0);
-    expect(records.every((record: SyncEnvelope) => Reflect.get(Object(record.data), 'deletedAt') !== null)).toBe(true);
+  it('rejects invalid calendars', async () => {
+    const { json } = await setup();
+    const post = (data: unknown) => json('POST', '/calendars', data);
+    expect((await post({ name: 'A', color: '#123456', url: 'http://example.com/cal.ics' })).status).toBe(400);
+    expect((await post({ name: 'A', color: '#123456', url: 'not a url' })).status).toBe(400);
+    expect((await post({ name: '', color: '#123456', url: PERSONAL })).status).toBe(400);
+    expect((await post({ name: 'A', color: 'blue', url: PERSONAL })).status).toBe(400);
+    expect((await post({ name: 'A', color: '#123456' })).status).toBe(400);
+  });
+
+  it('migrates the single calendar of earlier versions', async () => {
+    const { db, json } = await setup();
+    await createServerSettingRepository(db).set('calendarUrl', PERSONAL);
+    const status = await body<CalendarStatusResponse>(await json('POST', '/refresh'));
+    expect(status.calendars.map((c) => [c.name, c.eventCount])).toEqual([['Google Agenda', 2]]);
   });
 
   it('refuses calendar events pushed by devices (read-only)', async () => {

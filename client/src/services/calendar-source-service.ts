@@ -1,55 +1,55 @@
+import type { CalendarSourceStatus } from '@todoapp/shared';
 import { CALENDAR_API_PATH } from '../config/constants';
 import { requestServer } from './server-api';
 import { syncService } from './sync-service';
 
-export interface CalendarSourceStatus {
-  configured: boolean;
-  lastRefreshAt: string | null;
-  lastError: string | null;
-  eventCount: number;
+export interface CalendarSourceFields {
+  name: string;
+  color: string;
+  /** Only sent when given: the server keeps the current address otherwise. */
+  url?: string;
 }
 
-function isStatus(value: unknown): value is CalendarSourceStatus {
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+function isSourceStatus(value: unknown): value is CalendarSourceStatus {
   return (
-    typeof value === 'object' &&
-    value !== null &&
-    'configured' in value &&
-    typeof value.configured === 'boolean' &&
-    'eventCount' in value &&
+    isObject(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.color === 'string' &&
     typeof value.eventCount === 'number' &&
     'lastRefreshAt' in value &&
     'lastError' in value
   );
 }
 
-async function call(path: string, init?: RequestInit): Promise<CalendarSourceStatus> {
-  const status = await requestServer(`${CALENDAR_API_PATH}${path}`, init);
-  if (!isStatus(status)) throw new Error('Invalid calendar status');
-  return status;
+async function call(path: string, init?: RequestInit): Promise<CalendarSourceStatus[]> {
+  const response = await requestServer(`${CALENDAR_API_PATH}${path}`, init);
+  if (!isObject(response) || !Array.isArray(response.calendars)) throw new Error('Invalid calendar status');
+  const calendars: unknown[] = response.calendars;
+  return calendars.filter(isSourceStatus);
+}
+
+/** Calls the server, then syncs so the imported events show up right away. */
+async function change(path: string, method: string, fields?: CalendarSourceFields): Promise<CalendarSourceStatus[]> {
+  const calendars = await call(path, {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: fields === undefined ? undefined : JSON.stringify(fields),
+  });
+  await syncService.syncNow();
+  return calendars;
 }
 
 /**
- * Connection to the user's calendar. The secret address is sent to the server, which keeps it;
- * the app never stores it. Events then arrive through the normal sync.
+ * Connected calendars. Secret addresses are sent to the server, which alone keeps them;
+ * the app never stores them. Events then arrive through the normal sync.
  */
 export const calendarSourceService = {
-  getStatus(): Promise<CalendarSourceStatus> {
-    return call('/status');
-  },
-
-  async connect(url: string | null): Promise<CalendarSourceStatus> {
-    const status = await call('/source', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    await syncService.syncNow();
-    return status;
-  },
-
-  async refresh(): Promise<CalendarSourceStatus> {
-    const status = await call('/refresh', { method: 'POST' });
-    await syncService.syncNow();
-    return status;
-  },
+  list: (): Promise<CalendarSourceStatus[]> => call('/status'),
+  add: (fields: Required<CalendarSourceFields>) => change('/calendars', 'POST', fields),
+  update: (id: string, fields: CalendarSourceFields) => change(`/calendars/${encodeURIComponent(id)}`, 'PATCH', fields),
+  remove: (id: string) => change(`/calendars/${encodeURIComponent(id)}`, 'DELETE'),
+  refresh: () => change('/refresh', 'POST'),
 };

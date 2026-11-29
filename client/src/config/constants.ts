@@ -83,8 +83,8 @@ export const PRAYER_NOTIFY_OPTIONS: readonly number[] = [5, 10, 15, 30];
 
 export const GEOLOCATION_TIMEOUT_MS = 15_000;
 
-/** Imported events shorter than this are drawn at this height so they stay readable. */
-export const EVENT_MIN_DISPLAY_MINUTES = 15;
+/** Blocks (to-dos, imported events) shorter than this are drawn at this height so they stay visible and clickable. */
+export const BLOCK_MIN_DISPLAY_MINUTES = 15;
 
 /** Blocks shorter than this show their time and title on a single line. */
 export const SHORT_BLOCK_MINUTES = 45;
@@ -95,3 +95,5 @@ export const PROFILE_NAME_MAX_LENGTH = 40;
 export const REVIEW_CHART_WEEKS = 8;
 /** Shortest free time shown between two items of the day list. */
 export const FREE_GAP_MIN_MINUTES = 15;
+/** Color proposed for a newly connected calendar (the user can change it). */
+export const NEW_CALENDAR_COLOR = '#4a7fc1';

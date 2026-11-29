@@ -1,6 +1,7 @@
 import { MINUTES_PER_HOUR, type CalendarEventSlot } from '@todoapp/shared';
 import { SHORT_BLOCK_MINUTES } from '../../config/constants';
 import { fr } from '../../i18n/fr';
+import { eventColorStyle } from './event-color';
 import styles from './time-grid.module.css';
 
 interface CalendarEventBlockProps {
@@ -21,6 +22,7 @@ export function CalendarEventBlock({ slot, startMinutes, endMinutes, lane, laneC
       data-short={endMinutes - startMinutes < SHORT_BLOCK_MINUTES}
       title={`${slot.event.title} · ${fr.google.readOnly}`}
       style={{
+        ...eventColorStyle(slot.event),
         '--top': top,
         '--height': (endMinutes - startMinutes) / MINUTES_PER_HOUR,
         '--lane': lane,

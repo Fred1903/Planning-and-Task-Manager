@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
-import { calendarSourceService, type CalendarSourceStatus } from '../services/calendar-source-service';
+import type { CalendarSourceStatus } from '@todoapp/shared';
+import { calendarSourceService, type CalendarSourceFields } from '../services/calendar-source-service';
 
-type SourceState =
+type SourcesState =
   | { kind: 'loading' }
   | { kind: 'unreachable' }
-  | { kind: 'ready'; status: CalendarSourceStatus };
+  | { kind: 'ready'; calendars: CalendarSourceStatus[] };
 
-/** Status of the calendar connection, asked to the server (which alone knows the secret address). */
-export function useCalendarSource() {
-  const [state, setState] = useState<SourceState>({ kind: 'loading' });
+/** Connected calendars, asked to the server (which alone knows the secret addresses). */
+export function useCalendarSources() {
+  const [state, setState] = useState<SourcesState>({ kind: 'loading' });
   const [isBusy, setIsBusy] = useState(false);
 
-  const run = useCallback(async (action: () => Promise<CalendarSourceStatus>): Promise<boolean> => {
+  const run = useCallback(async (action: () => Promise<CalendarSourceStatus[]>): Promise<boolean> => {
     setIsBusy(true);
     try {
-      setState({ kind: 'ready', status: await action() });
+      setState({ kind: 'ready', calendars: await action() });
       return true;
     } catch {
       return false;
@@ -24,8 +25,8 @@ export function useCalendarSource() {
   }, []);
 
   useEffect(() => {
-    void calendarSourceService.getStatus().then(
-      (status) => setState({ kind: 'ready', status }),
+    void calendarSourceService.list().then(
+      (calendars) => setState({ kind: 'ready', calendars }),
       () => setState({ kind: 'unreachable' }),
     );
   }, []);
@@ -33,7 +34,9 @@ export function useCalendarSource() {
   return {
     state,
     isBusy,
-    connect: (url: string | null) => run(() => calendarSourceService.connect(url)),
+    add: (fields: Required<CalendarSourceFields>) => run(() => calendarSourceService.add(fields)),
+    update: (id: string, fields: CalendarSourceFields) => run(() => calendarSourceService.update(id, fields)),
+    remove: (id: string) => run(() => calendarSourceService.remove(id)),
     refresh: () => run(calendarSourceService.refresh),
   };
 }
