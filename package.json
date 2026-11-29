@@ -12,6 +12,8 @@
     "build": "npm run build -w client",
     "start": "npm run build && npm run start -w server",
     "test": "npm run test -w shared && npm run test -w server",
-    "typecheck": "npm run typecheck -w shared && npm run typecheck -w client && npm run typecheck -w server"
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w client && npm run typecheck -w server",
+    "demo": "npm run demo -w server",
+    "demo:remove": "npm run demo:remove -w server"
   }
 }

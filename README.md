@@ -38,6 +38,19 @@ Every device keeps its own copy of the data and works offline (even when the PC 
 Changes sync every 30 seconds, when the network comes back and when the app is reopened.
 Conflicts: the most recent change wins.
 
+## Demo data
+
+To try the app with a realistic week (classes, sport, work, goals, 10 past weekly reviews):
+
+```bash
+npm run demo          # with the server running; dates are relative to today
+npm run demo:remove   # removes it again (soft delete, synced to every device)
+```
+
+Running `npm run demo` again refreshes the same records (no duplicates). It reuses your categories
+with the same names (Cours → Anglais / Maths, Sport, Travail, Temps libre) and only creates missing ones.
+`demo:remove` also removes the weekly reviews of the 10 weeks before the current one.
+
 ## Google Calendar (read-only)
 
 In Google Calendar (computer): Settings → your calendar → copy the **secret address in iCal format**,

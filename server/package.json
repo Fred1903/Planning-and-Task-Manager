@@ -7,7 +7,9 @@
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx scripts/demo-data.ts",
+    "demo:remove": "tsx scripts/demo-data.ts --remove"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
