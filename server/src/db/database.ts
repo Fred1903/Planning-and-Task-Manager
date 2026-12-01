@@ -19,9 +19,12 @@ const CREATE_SCHEMA = `
   );
 `;
 
-/** Opens (or creates) the database. `url` is a file: URL, or ':memory:' in tests. */
-export async function openDatabase(url: string) {
-  const client = createClient({ url });
+/**
+ * Opens (or creates) the database: a file: URL (local), a libsql:// URL with its token
+ * (hosted database, e.g. Turso), or ':memory:' in tests.
+ */
+export async function openDatabase(url: string, authToken?: string) {
+  const client = createClient({ url, authToken });
   await client.executeMultiple(CREATE_SCHEMA);
   return drizzle(client, { schema: { records, serverSettings } });
 }

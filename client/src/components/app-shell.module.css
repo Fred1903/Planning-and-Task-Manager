@@ -59,6 +59,15 @@
   font-size: var(--font-size-xs);
 }
 
+button.sync {
+  min-height: var(--touch-target);
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
 .sync[data-ok='false'] {
   color: var(--color-danger);
 }

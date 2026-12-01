@@ -25,9 +25,17 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-function SyncBadge() {
+function SyncBadge({ onOpenSettings }: { onOpenSettings: () => void }) {
   const status = useSyncStatus();
   if (status === undefined || (status.lastSuccessAt === null && status.lastError === null)) return null;
+  if (status.lastError === 'auth') {
+    return (
+      <button type="button" className={styles.sync} data-ok="false" onClick={onOpenSettings}>
+        <Icon name="cloudOff" size={14} />
+        {fr.sync.badgeAuth}
+      </button>
+    );
+  }
   const ok = status.lastError === null;
   return (
     <span className={styles.sync} data-ok={ok} role="status">
@@ -62,7 +70,7 @@ export function AppShell({ activeTab, onTabChange, wide, onAdd, children }: AppS
           ))}
         </nav>
         <div className={styles.tools}>
-          <SyncBadge />
+          <SyncBadge onOpenSettings={() => onTabChange('settings')} />
           <button
             type="button"
             className={styles.iconButton}

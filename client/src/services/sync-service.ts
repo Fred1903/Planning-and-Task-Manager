@@ -3,9 +3,9 @@ import { META_KEYS, SYNC_API_PATH, SYNC_PUSH_BATCH_SIZE } from '../config/consta
 import { metaRepository } from '../db/meta-repository';
 import { syncRepository } from '../db/sync-repository';
 import { nowIso } from './record-factory';
-import { requestServer } from './server-api';
+import { AuthRequiredError, requestServer } from './server-api';
 
-export type SyncOutcome = { ok: true } | { ok: false; error: 'offline' | 'unreachable' };
+export type SyncOutcome = { ok: true } | { ok: false; error: 'offline' | 'unreachable' | 'auth' };
 
 function isPullResponse(value: unknown): value is PullResponse {
   return (
@@ -62,9 +62,10 @@ async function run(): Promise<SyncOutcome> {
     await metaRepository.set(META_KEYS.syncLastSuccessAt, nowIso());
     await metaRepository.remove([META_KEYS.syncLastError]);
     return { ok: true };
-  } catch {
-    await metaRepository.set(META_KEYS.syncLastError, 'unreachable');
-    return { ok: false, error: 'unreachable' };
+  } catch (error) {
+    const reason = error instanceof AuthRequiredError ? 'auth' : 'unreachable';
+    await metaRepository.set(META_KEYS.syncLastError, reason);
+    return { ok: false, error: reason };
   }
 }
 

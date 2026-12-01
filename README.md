@@ -38,6 +38,33 @@ Every device keeps its own copy of the data and works offline (even when the PC 
 Changes sync every 30 seconds, when the network comes back and when the app is reopened.
 Conflicts: the most recent change wins.
 
+## Deploy for free (Render + Turso)
+
+To reach the app from anywhere (phone, Windows, Ubuntu) without keeping a PC on:
+the server runs on [Render](https://render.com) (free, sleeps after 15 min without use, ~1 min to wake up)
+and the data lives in a [Turso](https://turso.tech) database (free, kept permanently).
+The app keeps working offline meanwhile; only syncing waits for the server to wake up.
+
+1. **Turso**: create an account and a database, then copy its URL (`libsql://…`) and create a token.
+2. **Copy your current data** (once, from the PC that has `server/data/planning.sqlite`):
+   ```powershell
+   # Windows PowerShell
+   $env:DATABASE_URL="libsql://…"; $env:DATABASE_AUTH_TOKEN="…"; npm run copy-to-hosted-db -w server
+   ```
+   ```bash
+   # Linux / macOS
+   DATABASE_URL="libsql://…" DATABASE_AUTH_TOKEN="…" npm run copy-to-hosted-db -w server
+   ```
+   It refuses to run if the hosted database already has data, so nothing is ever overwritten.
+3. **Render**: create an account, then New → **Blueprint** → pick this GitHub repository (`render.yaml`).
+   Fill in the three secrets it asks for: `APP_PASSWORD` (10 characters or more), `DATABASE_URL`, `DATABASE_AUTH_TOKEN`.
+4. Open the `https://….onrender.com` address on each device, install it (Safari: Share → Add to Home Screen;
+   Chrome/Edge: install icon in the address bar) and sign in once in Settings → Synchronisation.
+
+Security: every API call needs the password-derived token; 5 wrong passwords lock an address out for 15 minutes;
+changing `APP_PASSWORD` signs every device out. The server refuses to start on a public interface without a password.
+Secrets stay in Render's settings, never in the repository.
+
 ## Demo data
 
 To try the app with a realistic week (classes, sport, work, goals, 10 past weekly reviews):

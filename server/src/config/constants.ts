@@ -36,3 +36,15 @@ export const CALENDAR_NAME_MAX_LENGTH = 40;
 /** Name and color given to the calendar migrated from the single-calendar version. */
 export const LEGACY_CALENDAR_NAME = 'Google Agenda';
 export const DEFAULT_CALENDAR_COLOR = '#4a7fc1';
+
+/** How long a device stays signed in after entering the password. */
+export const AUTH_TOKEN_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
+/** Shortest password accepted in APP_PASSWORD. */
+export const MIN_PASSWORD_LENGTH = 10;
+/** Wrong passwords allowed per client address within LOGIN_LOCK_MS before logins are refused. */
+export const LOGIN_MAX_FAILURES = 5;
+export const LOGIN_LOCK_MS = 15 * 60 * 1000;
+/** Largest request body accepted by the API. */
+export const MAX_BODY_BYTES = 10 * 1024 * 1024;
+/** Hosts that only this machine can reach: the server may run without a password there. */
+export const LOOPBACK_HOSTS: readonly string[] = ['127.0.0.1', 'localhost', '::1'];

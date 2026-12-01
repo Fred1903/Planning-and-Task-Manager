@@ -29,5 +29,6 @@ export const google = {
   lastRefresh: (when: string) => `mis à jour le ${when}`,
   error: (message: string) => `Dernière mise à jour impossible (${message}) : les événements déjà importés restent affichés.`,
   invalid: 'Vérifie le nom (40 caractères max) et l’adresse : elle doit commencer par https:// (ou webcal://).',
+  authRequired: 'Connecte d’abord cet appareil (Réglages → Synchronisation) pour gérer tes agendas.',
   unreachable: 'Serveur injoignable : les agendas Google se règlent quand ton serveur est accessible.',
 } as const;

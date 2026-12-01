@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CalendarSourceStatus } from '@todoapp/shared';
 import { calendarSourceService, type CalendarSourceFields } from '../services/calendar-source-service';
+import { AuthRequiredError } from '../services/server-api';
 
 type SourcesState =
   | { kind: 'loading' }
   | { kind: 'unreachable' }
+  | { kind: 'authRequired' }
   | { kind: 'ready'; calendars: CalendarSourceStatus[] };
 
 /** Connected calendars, asked to the server (which alone knows the secret addresses). */
@@ -27,7 +29,7 @@ export function useCalendarSources() {
   useEffect(() => {
     void calendarSourceService.list().then(
       (calendars) => setState({ kind: 'ready', calendars }),
-      () => setState({ kind: 'unreachable' }),
+      (error: unknown) => setState({ kind: error instanceof AuthRequiredError ? 'authRequired' : 'unreachable' }),
     );
   }, []);
 

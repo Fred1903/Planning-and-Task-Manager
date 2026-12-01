@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "demo": "tsx scripts/demo-data.ts",
-    "demo:remove": "tsx scripts/demo-data.ts --remove"
+    "demo:remove": "tsx scripts/demo-data.ts --remove",
+    "copy-to-hosted-db": "tsx scripts/copy-to-hosted-db.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

@@ -44,10 +44,13 @@ export const META_KEYS = {
   syncLastError: 'syncLastError',
   /** Empty = the server the app was opened from. */
   syncServerUrl: 'syncServerUrl',
+  /** Login token given by the server; stays on this device, never synced. */
+  authToken: 'authToken',
 } as const;
 
 export const SYNC_API_PATH = '/api/sync';
 export const CALENDAR_API_PATH = '/api/calendar';
+export const AUTH_API_PATH = '/api/auth';
 export const SYNC_INTERVAL_MS = 30_000;
 export const SYNC_REQUEST_TIMEOUT_MS = 15_000;
 /** Same limit as the server's MAX_PUSH_RECORDS. */
@@ -97,3 +100,8 @@ export const REVIEW_CHART_WEEKS = 8;
 export const FREE_GAP_MIN_MINUTES = 15;
 /** Color proposed for a newly connected calendar (the user can change it). */
 export const NEW_CALENDAR_COLOR = '#4a7fc1';
+/**
+ * Date given to first-launch example records. Older than any real change, so installing the app
+ * on another device never overwrites what the user renamed or deleted (last-write-wins).
+ */
+export const SEED_RECORD_TIMESTAMP = '2000-01-01T00:00:00.000Z';

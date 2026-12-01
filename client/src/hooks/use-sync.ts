@@ -8,6 +8,8 @@ export interface SyncStatus {
   lastSuccessAt: string | null;
   lastError: string | null;
   serverUrl: string;
+  /** This device holds a login token. */
+  signedIn: boolean;
 }
 
 export function useSyncStatus(): SyncStatus | undefined {
@@ -15,6 +17,7 @@ export function useSyncStatus(): SyncStatus | undefined {
     lastSuccessAt: (await metaRepository.get(META_KEYS.syncLastSuccessAt)) ?? null,
     lastError: (await metaRepository.get(META_KEYS.syncLastError)) ?? null,
     serverUrl: (await metaRepository.get(META_KEYS.syncServerUrl)) ?? '',
+    signedIn: (await metaRepository.get(META_KEYS.authToken)) !== undefined,
   }), []);
 }
 

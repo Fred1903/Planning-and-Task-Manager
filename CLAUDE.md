@@ -15,9 +15,10 @@ Functional spec: **prompt.md** (in French). Read the relevant section before eac
 - **Client**: React + Vite + TypeScript, installable PWA (vite-plugin-pwa)
 - **Styling**: CSS Modules + CSS custom properties (design tokens). No Tailwind, no CSS-in-JS.
 - **Local storage (client)**: IndexedDB via Dexie — the client's source of truth, the app must be fully usable offline
-- **Sync server**: Node + Hono + SQLite (@libsql/client, prebuilt binaries: better-sqlite3 needs Visual Studio build tools on this PC) + Drizzle ORM, running on the user's PC. It also serves the built client, so app and API share one origin.
+- **Sync server**: Node + Hono + SQLite (@libsql/client, prebuilt binaries: better-sqlite3 needs Visual Studio build tools on this PC) + Drizzle ORM. Runs locally (SQLite file) or deployed on Render free tier with a hosted Turso database (`DATABASE_URL`), see render.yaml. It also serves the built client, so app and API share one origin.
+- **Auth**: single password (`APP_PASSWORD`, required on a non-loopback host) → signed token per device (stored in device-local meta, never synced), login rate-limited.
 - **Sync protocol**: one `records` table (collection, id, updatedAt, seq, JSON data). Push = last-write-wins upsert; pull = records with seq > cursor, paged. Merge rule in /shared/src/sync.
-- **Network access**: Tailscale (`tailscale serve`) exposes the server over HTTPS to the iPhone
+- **Network access**: deployed on Render (HTTPS, any device), or locally through Tailscale (`tailscale serve`)
 - **Recurrence**: own module in /shared/src/recurrence (daily / weekly on weekdays / monthly, interval, until). Not rrule: it works in UTC and causes off-by-one-day bugs with local dates.
 - **Dates**: date-fns, local dates as "YYYY-MM-DD" strings, times as "HH:mm" | **Drag & drop**: @dnd-kit/core | **Tests**: Vitest
 - **Prayer times**: computed on the client with adhan (offline, no network). Location and calculation method come from user settings.

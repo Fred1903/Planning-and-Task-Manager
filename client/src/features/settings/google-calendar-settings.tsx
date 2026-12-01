@@ -15,8 +15,8 @@ export function GoogleCalendarSettings() {
   const [adding, setAdding] = useState(false);
 
   if (state.kind === 'loading') return null;
-  if (state.kind === 'unreachable') {
-    return <p className={styles.status} data-error>{t.unreachable}</p>;
+  if (state.kind === 'unreachable' || state.kind === 'authRequired') {
+    return <p className={styles.status} data-error>{state.kind === 'authRequired' ? t.authRequired : t.unreachable}</p>;
   }
 
   const { calendars } = state;

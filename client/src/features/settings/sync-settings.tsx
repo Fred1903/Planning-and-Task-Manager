@@ -1,13 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../../components/button';
+import { useAuthActions } from '../../hooks/use-auth';
 import { useSyncActions, useSyncStatus } from '../../hooks/use-sync';
 import { fr } from '../../i18n/fr';
 import { formatDateTime } from '../../i18n/format';
+import { LoginForm } from './login-form';
 import styles from './sync-settings.module.css';
 
 export function SyncSettings() {
   const status = useSyncStatus();
   const { isSyncing, syncNow, setServerUrl } = useSyncActions();
+  const { logout } = useAuthActions();
   const [url, setUrl] = useState('');
 
   useEffect(() => {
@@ -27,7 +30,9 @@ export function SyncSettings() {
   const message =
     status.lastError === 'offline'
       ? fr.sync.offline
-      : status.lastError === 'unreachable'
+      : status.lastError === 'auth'
+        ? fr.sync.authRequired
+        : status.lastError === 'unreachable'
         ? fr.sync.unreachable
         : status.lastSuccessAt === null
           ? fr.sync.never
@@ -38,9 +43,18 @@ export function SyncSettings() {
       <p className={styles.status} data-error={status.lastError !== null} role="status">
         {message}
       </p>
-      <Button variant="primary" disabled={isSyncing} onClick={() => void syncNow()}>
-        {isSyncing ? fr.sync.syncing : fr.sync.syncNow}
-      </Button>
+      {status.lastError === 'auth' ? (
+        <LoginForm />
+      ) : (
+        <Button variant="primary" disabled={isSyncing} onClick={() => void syncNow()}>
+          {isSyncing ? fr.sync.syncing : fr.sync.syncNow}
+        </Button>
+      )}
+      {status.signedIn && status.lastError !== 'auth' && (
+        <Button variant="ghost" onClick={() => void logout()}>
+          {fr.sync.logout}
+        </Button>
+      )}
       <form className={styles.form} onSubmit={handleSubmit}>
         <label>
           <span>{fr.sync.serverLabel}</span>
